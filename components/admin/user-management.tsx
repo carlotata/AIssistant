@@ -8,6 +8,7 @@ import * as z from "zod";
 import { apiFetch, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { TrashIcon, EditIcon, PlusIcon, LogsIcon } from "@/components/icons/admin-icons";
+import { LoaderCircle } from "lucide-react";
 import { LogView } from "./log-view";
 
 interface User {
@@ -35,6 +36,8 @@ export function UserManagement() {
    const [viewingLogs, setViewingLogs] = useState<User | null>(null);
    const [deletingUser, setDeletingUser] = useState<User | null>(null);
    const [search, setSearch] = useState("");
+   const [actionError, setActionError] = useState<string | null>(null);
+   const [roleConfirm, setRoleConfirm] = useState<{ user: User; role: string } | null>(null);
 
    const createForm = useForm({ resolver: zodResolver(createAdminSchema) });
    const editForm = useForm({ resolver: zodResolver(userSchema) });
@@ -59,7 +62,7 @@ export function UserManagement() {
          createForm.reset();
       },
       onError: (err: ApiError) =>
-         alert(err.message || "Failed to create admin"),
+         setActionError(err.message || "Couldn't create the admin. Try again."),
    });
 
    const updateMutation = useMutation({
@@ -72,7 +75,7 @@ export function UserManagement() {
          queryClient.invalidateQueries({ queryKey: ["users"] });
          setEditingUser(null);
       },
-      onError: (err: ApiError) => alert(err.message || "Failed to update user"),
+      onError: (err: ApiError) => setActionError(err.message || "Couldn't update the user. Try again."),
    });
 
    const roleMutation = useMutation({
@@ -82,20 +85,24 @@ export function UserManagement() {
             body: JSON.stringify({ role }),
          }),
       onSuccess: () => queryClient.invalidateQueries({ queryKey: ["users"] }),
-   });
+       onError: (err: ApiError) => { setActionError(err.message || "Couldn't change the role. Try again."); queryClient.invalidateQueries({ queryKey: ["users"] }); },
+    });
 
    const deleteMutation = useMutation({
       mutationFn: (id: number) =>
          apiFetch(`/admin/users/${id}`, { method: "DELETE" }),
-      onSuccess: () => queryClient.invalidateQueries({ queryKey: ["users"] }),
-   });
+      onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["users"] }); setDeletingUser(null); },
+       onError: (err: ApiError) => setActionError(err.message || "Couldn't delete the user. Try again."),
+    });
 
    if (isLoading)
       return (
          <div className="flex h-64 items-center justify-center">
-            <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-accent"></div>
+            <LoaderCircle className="h-8 w-8 animate-spin text-accent" strokeWidth={1.5} />
          </div>
       );
+
+   const activeErrors = (showCreateModal ? createForm.formState.errors : editForm.formState.errors) as Record<string, { message?: string } | undefined>;
 
    const users = data
       ? data
@@ -121,15 +128,15 @@ export function UserManagement() {
                <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search by name or email"
+                  aria-label="Search users" placeholder="Search by name or email"
                   className="w-full rounded-lg bg-surface px-10 py-2 text-sm text-ink border border-line outline-none focus:border-accent transition-colors"
                />
             </div>
             <button
                onClick={() => setShowCreateModal(true)}
-               className="inline-flex items-center justify-center gap-2 rounded-lg bg-accentfill px-4 py-2 text-sm font-medium text-onaccent hover:bg-accentfill transition-colors whitespace-nowrap">
+               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accentfill px-4 py-2 text-sm font-medium text-onaccent transition-colors duration-150 hover:bg-accentfill/90 active:scale-[0.98] whitespace-nowrap">
                <PlusIcon className="h-4 w-4" />
-               Add Admin
+               Add admin
             </button>
          </div>
 
@@ -161,6 +168,12 @@ export function UserManagement() {
                                     )}
                                  </div>
                                  <p className="truncate text-xs text-muted">{user.email}</p>
+                                  <p className="font-mono text-xs text-muted">Joined {new Date(user.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</p>
+                                  {isSelf ? (
+                                     <p className="text-xs text-muted">This is your account</p>
+                                  ) : isAdmin ? (
+                                     <p className="text-xs text-muted">Admin accounts cannot be edited here</p>
+                                  ) : null}
                               </div>
                            </div>
 
@@ -168,12 +181,7 @@ export function UserManagement() {
                            <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
                               <select
                                  value={user.role}
-                                 onChange={(e) =>
-                                    roleMutation.mutate({
-                                       id: user.id,
-                                       role: e.target.value,
-                                    })
-                                 }
+                                 onChange={(e) => setRoleConfirm({ user, role: e.target.value })}
                                  disabled={isSelf}
                                  className="rounded-lg border border-line bg-bg px-3 py-1.5 text-xs font-medium text-ink2 outline-none hover:border-line transition-colors disabled:opacity-50">
                                  <option value="STUDENT">Student</option>
@@ -183,7 +191,7 @@ export function UserManagement() {
                               <div className="flex items-center gap-1 sm:gap-2">
                                  <button
                                     onClick={() => setViewingLogs(user)}
-                                    className="inline-flex items-center gap-2 rounded-lg p-2 text-ink2 hover:bg-raised hover:text-ink transition-colors sm:px-3 sm:py-1.5"
+                                    className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-ink2 transition-colors duration-150 hover:bg-raised hover:text-ink"
                                     title="Logs">
                                     <LogsIcon className="h-4 w-4" />
                                     <span className="hidden md:inline text-xs font-medium">Logs</span>
@@ -195,7 +203,7 @@ export function UserManagement() {
                                        setEditingUser(user);
                                        editForm.reset(user);
                                     }}
-                                    className="inline-flex items-center gap-2 rounded-lg p-2 text-ink2 hover:bg-raised hover:text-ink transition-colors disabled:opacity-20 disabled:hover:bg-transparent sm:px-3 sm:py-1.5"
+                                    className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-ink2 transition-colors duration-150 hover:bg-raised hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed"
                                     title="Edit">
                                     <EditIcon className="h-4 w-4" />
                                     <span className="hidden md:inline text-xs font-medium">Edit</span>
@@ -204,7 +212,7 @@ export function UserManagement() {
                                  <button
                                     disabled={disableActions}
                                     onClick={() => setDeletingUser(user)}
-                                    className="inline-flex items-center gap-2 rounded-lg p-2 text-neg hover:bg-neg/10 transition-colors disabled:opacity-20 disabled:hover:bg-transparent sm:px-3 sm:py-1.5"
+                                    className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-neg transition-colors duration-150 hover:bg-neg/10 disabled:opacity-40 disabled:cursor-not-allowed"
                                     title="Delete">
                                     <TrashIcon className="h-4 w-4" />
                                     <span className="hidden md:inline text-xs font-medium">Delete</span>
@@ -220,14 +228,32 @@ export function UserManagement() {
             )}
          </div>
 
-         {/* Modals */}
+         {actionError && (
+             <div role="alert" className="flex items-center justify-between gap-4 rounded-xl border border-neg/20 bg-neg/10 px-4 py-3 text-sm text-neg">
+                <span>{actionError}</span>
+                <button type="button" onClick={() => setActionError(null)} className="min-h-11 shrink-0 rounded-lg px-3 font-medium transition-colors duration-150 hover:bg-raised active:scale-[0.98]">Dismiss</button>
+             </div>
+          )}
+          {roleConfirm && (
+             <div className="fixed inset-0 z-[100] flex items-center justify-center bg-bg/80 p-4">
+                <div role="dialog" aria-modal="true" aria-labelledby="role-title" className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6">
+                   <h2 id="role-title" className="text-lg font-medium text-ink">{roleConfirm.role === "ADMIN" ? `Make ${roleConfirm.user.name} an admin?` : `Remove ${roleConfirm.user.name}'s admin access?`}</h2>
+                   <p className="mt-2 text-sm text-ink2">{roleConfirm.role === "ADMIN" ? "They will be able to manage accounts and view activity logs." : "They will return to a student account."}</p>
+                   <div className="mt-6 flex gap-3">
+                      <button type="button" onClick={() => setRoleConfirm(null)} className="min-h-11 flex-1 rounded-lg border border-line2 bg-surface font-medium text-ink transition-colors duration-150 hover:bg-raised active:scale-[0.98]">Cancel</button>
+                      <button type="button" disabled={roleMutation.isPending} onClick={() => { roleMutation.mutate({ id: roleConfirm.user.id, role: roleConfirm.role }); setRoleConfirm(null); }} className="min-h-11 flex-1 rounded-lg bg-accentfill font-medium text-onaccent transition-colors duration-150 hover:bg-accentfill/90 active:scale-[0.98] disabled:opacity-50">Confirm</button>
+                   </div>
+                </div>
+             </div>
+          )}
+          {/* Modals */}
          {(showCreateModal || editingUser || viewingLogs || deletingUser) && (
-            <div className="fixed inset-0 z-100 flex items-center justify-center bg-bg/80 backdrop-blur-sm p-4">
-               <div className="w-full max-w-md overflow-hidden rounded-xl border border-line bg-surface">
+            <div className="fixed inset-0 z-100 flex items-center justify-center bg-bg/80 p-4">
+               <div className="w-full max-w-md overflow-hidden rounded-2xl border border-line bg-surface">
                   {viewingLogs ? (
                      <div className="flex flex-col max-h-[85vh]">
                         <div className="border-b border-line p-4">
-                           <h3 className="text-sm font-medium text-ink">Activity Audit: {viewingLogs.name}</h3>
+                           <h3 className="text-sm font-medium text-ink">Activity for {viewingLogs.name}</h3>
                         </div>
                         <div className="flex-1 overflow-y-auto overflow-x-hidden p-4">
                            <LogView userId={viewingLogs.id} />
@@ -235,7 +261,7 @@ export function UserManagement() {
                         <div className="p-4 border-t border-line">
                            <button
                               onClick={() => setViewingLogs(null)}
-                              className="w-full rounded-lg bg-raised py-2 text-xs font-medium text-ink hover:bg-press transition-colors">
+                              className="min-h-11 w-full rounded-lg bg-raised py-2 text-sm font-medium text-ink transition-colors duration-150 hover:bg-press active:scale-[0.98]">
                               Close
                            </button>
                         </div>
@@ -246,23 +272,21 @@ export function UserManagement() {
                            <TrashIcon className="h-6 w-6" />
                         </div>
                         <div>
-                           <h3 className="text-lg font-medium text-ink">Delete User?</h3>
+                           <h3 className="text-lg font-medium text-ink">Delete user?</h3>
                            <p className="mt-1 text-sm text-ink2">This will permanently remove {deletingUser.name}.</p>
                         </div>
                         <div className="flex gap-2 pt-2">
                            <button
                               onClick={() => setDeletingUser(null)}
-                              className="flex-1 rounded-lg border border-line py-2 text-sm font-medium text-ink2 hover:bg-raised transition-colors">
+                              className="min-h-11 flex-1 rounded-lg border border-line py-2 text-sm font-medium text-ink2 transition-colors duration-150 hover:bg-raised active:scale-[0.98]">
                               Cancel
                            </button>
                            <button
-                              onClick={() => {
-                                 deleteMutation.mutate(deletingUser.id);
-                                 setDeletingUser(null);
-                              }}
-                              className="flex-1 rounded-lg bg-neg py-2 text-sm font-medium text-onaccent hover:bg-neg transition-colors">
-                              Delete
-                           </button>
+                               onClick={() => deleteMutation.mutate(deletingUser.id)}
+                               disabled={deleteMutation.isPending}
+                               className="min-h-11 flex-1 rounded-lg bg-neg py-2 text-sm font-medium text-onaccent transition-colors duration-150 hover:bg-neg/90 active:scale-[0.98] disabled:opacity-50">
+                               {deleteMutation.isPending ? "Deleting" : "Delete"}
+                            </button>
                         </div>
                      </div>
                   ) : (
@@ -274,41 +298,66 @@ export function UserManagement() {
                         }
                         className="p-6 space-y-4">
                         <h3 className="text-lg font-medium text-ink">
-                           {showCreateModal ? "New Admin" : "Edit User"}
+                           {showCreateModal ? "New admin" : "Edit user"}
                         </h3>
-                        <div className="space-y-3">
-                           <input
-                              {...(showCreateModal ? createForm.register("name") : editForm.register("name"))}
-                              className="w-full rounded-lg border border-line bg-bg p-2.5 text-sm text-ink placeholder:text-muted outline-none focus:border-accent"
-                              placeholder="Full Name"
-                           />
-                           <input
-                              {...(showCreateModal ? createForm.register("email") : editForm.register("email"))}
-                              className="w-full rounded-lg border border-line bg-bg p-2.5 text-sm text-ink placeholder:text-muted outline-none focus:border-accent"
-                              placeholder="Email Address"
-                           />
-                           {showCreateModal && (
-                              <input
-                                 type="password"
-                                 {...createForm.register("password")}
-                                 className="w-full rounded-lg border border-line bg-bg p-2.5 text-sm text-ink placeholder:text-muted outline-none focus:border-accent"
-                                 placeholder="Password"
-                              />
-                           )}
-                        </div>
-                        <div className="flex gap-2 pt-2">
+                        <div className="space-y-4">
+                            <div>
+                               <label htmlFor="admin-name" className="block text-sm font-medium text-ink2">Name</label>
+                               <input
+                                  id="admin-name"
+                                  autoComplete="name"
+                                  {...(showCreateModal ? createForm.register("name") : editForm.register("name"))}
+                                  aria-invalid={!!activeErrors.name}
+                                  aria-describedby={activeErrors.name ? "admin-name-error" : undefined}
+                                  className="mt-2 w-full rounded-lg border border-line2 bg-bg p-2.5 text-sm text-ink placeholder:text-muted outline-none focus:border-accent"
+                                  placeholder="Ada Student"
+                               />
+                               {activeErrors.name && <p id="admin-name-error" className="mt-1.5 text-xs text-neg">{String(activeErrors.name.message)}</p>}
+                            </div>
+                            <div>
+                               <label htmlFor="admin-email" className="block text-sm font-medium text-ink2">Email</label>
+                               <input
+                                  id="admin-email"
+                                  type="email"
+                                  autoComplete="email"
+                                  {...(showCreateModal ? createForm.register("email") : editForm.register("email"))}
+                                  aria-invalid={!!activeErrors.email}
+                                  aria-describedby={activeErrors.email ? "admin-email-error" : undefined}
+                                  className="mt-2 w-full rounded-lg border border-line2 bg-bg p-2.5 text-sm text-ink placeholder:text-muted outline-none focus:border-accent"
+                                  placeholder="ada@example.com"
+                               />
+                               {activeErrors.email && <p id="admin-email-error" className="mt-1.5 text-xs text-neg">{String(activeErrors.email.message)}</p>}
+                            </div>
+                            {showCreateModal && (
+                               <div>
+                                  <label htmlFor="admin-password" className="block text-sm font-medium text-ink2">Password</label>
+                                  <input
+                                     id="admin-password"
+                                     type="password"
+                                     autoComplete="new-password"
+                                     {...createForm.register("password")}
+                                     aria-invalid={!!activeErrors.password}
+                                     aria-describedby={activeErrors.password ? "admin-password-error" : undefined}
+                                     className="mt-2 w-full rounded-lg border border-line2 bg-bg p-2.5 text-sm text-ink placeholder:text-muted outline-none focus:border-accent"
+                                     placeholder="Minimum 8 characters"
+                                  />
+                                  {activeErrors.password && <p id="admin-password-error" className="mt-1.5 text-xs text-neg">{String(activeErrors.password.message)}</p>}
+                               </div>
+                            )}
+                         </div>
+                         <div className="flex gap-2 pt-2">
                            <button
                               type="button"
                               onClick={() => {
                                  setShowCreateModal(false);
                                  setEditingUser(null);
                               }}
-                              className="flex-1 rounded-lg border border-line py-2 text-sm font-medium text-ink2 hover:bg-raised transition-colors">
+                              className="min-h-11 flex-1 rounded-lg border border-line py-2 text-sm font-medium text-ink2 transition-colors duration-150 hover:bg-raised active:scale-[0.98]">
                               Cancel
                            </button>
                            <button
                               type="submit"
-                              className="flex-1 rounded-lg bg-accentfill py-2 text-sm font-medium text-onaccent hover:bg-accentfill transition-colors">
+                              className="min-h-11 flex-1 rounded-lg bg-accentfill py-2 text-sm font-medium text-onaccent transition-colors duration-150 hover:bg-accentfill/90 active:scale-[0.98] disabled:opacity-50">
                               Save
                            </button>
                         </div>

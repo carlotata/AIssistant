@@ -1,5 +1,7 @@
 "use client";
 
+import { PageLoading } from "@/components/shared/page-loading";
+
 import { Suspense, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
@@ -18,11 +20,11 @@ export default function DashboardPage() {
   }, [user, loading, router]);
 
   if (loading || !user) {
-    return null;
+    return <PageLoading />;
   }
 
   return (
-    <Suspense fallback={<div>Loading</div>}>
+    <Suspense fallback={<PageLoading />}>
       <StudyDashboard />
     </Suspense>
   );

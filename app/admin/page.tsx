@@ -1,5 +1,7 @@
 "use client";
 
+import { PageLoading } from "@/components/shared/page-loading";
+
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
@@ -18,7 +20,7 @@ export default function AdminPage() {
   }, [user, loading, router]);
 
   if (loading || !user || user.role !== "ADMIN") {
-    return null;
+    return <PageLoading />;
   }
 
   return <AdminDashboard />;

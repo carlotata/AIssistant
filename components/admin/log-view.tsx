@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LoaderCircle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
 
@@ -13,7 +14,6 @@ interface SystemLog {
 
 export function LogView({ userId }: { userId?: number }) {
   const [filter, setFilter] = useState("");
-  const [showFilter, setShowFilter] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery({
@@ -25,7 +25,12 @@ export function LogView({ userId }: { userId?: number }) {
     },
   });
 
-  if (isLoading) return <div className="text-muted p-4 text-xs ">Loading logs...</div>;
+  if (isLoading) return (
+    <div className="flex items-center gap-3 p-4 text-sm text-muted" aria-busy="true">
+      <LoaderCircle className="h-4 w-4 animate-spin text-accent" strokeWidth={1.5} />
+      Loading logs
+    </div>
+  );
 
   const CATEGORIES = {
     AUTH: ["login", "logout", "registered", "logged"],
@@ -56,41 +61,33 @@ export function LogView({ userId }: { userId?: number }) {
       {/* Header with Toggle */}
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-muted">
-          {filteredLogs.length} Records Found
+          {filteredLogs.length} records found
         </span>
-        <button 
-          onClick={() => {
-            setShowFilter(!showFilter);
-            if (showFilter) {
-              setActiveCategory(null);
-              setFilter("");
-            }
-          }}
-          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-            showFilter ? 'bg-accentfill text-onaccent' : 'bg-raised text-ink2 hover:text-onaccent'
-          }`}>
-          <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-          </svg>
-          <span className="hidden sm:inline">{showFilter ? 'Hide Filters' : 'Show Filters'}</span>
-        </button>
+        {(filter || activeCategory) && (
+          <button
+            type="button"
+            onClick={() => { setActiveCategory(null); setFilter(""); }}
+            className="min-h-11 rounded-lg border border-line2 bg-surface px-3 text-xs font-medium text-ink2 transition-colors duration-150 hover:bg-raised active:scale-[0.98]">
+            Clear filters
+          </button>
+        )}
       </div>
 
       {/* Filter Section (Toggleable) */}
-      {showFilter && (
+      {(
         <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
           {/* Quick Filter Chips */}
           <div className="flex flex-wrap gap-2">
             {[
               { id: null, label: 'All' },
               { id: 'AUTH', label: 'Auth' },
-              { id: 'CHAT', label: 'AI Chat' },
+              { id: 'CHAT', label: 'AI chat' },
               { id: 'SYSTEM', label: 'System' }
             ].map((cat) => (
               <button
                 key={cat.label}
                 onClick={() => setActiveCategory(cat.id)}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                aria-pressed={activeCategory === cat.id} className={`min-h-11 rounded-lg px-3 py-2 text-xs font-medium transition-colors duration-150 ${
                   activeCategory === cat.id 
                     ? 'bg-accentsoft text-accent ring-1 ring-accent/50' 
                     : 'bg-bg text-muted hover:text-ink2'
@@ -107,7 +104,7 @@ export function LogView({ userId }: { userId?: number }) {
             <input 
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              placeholder="Search"
+              aria-label="Search logs" placeholder="Search"
               className="w-full rounded-lg bg-bg px-9 py-2 text-xs text-ink border border-line outline-none focus:border-accent transition-colors placeholder:text-muted"
             />
           </div>
@@ -116,7 +113,7 @@ export function LogView({ userId }: { userId?: number }) {
 
       <div className="space-y-1.5">
         {filteredLogs.length === 0 ? (
-          <div className="text-muted p-4  text-center">No matching logs found.</div>
+          <div className="text-muted p-4  text-center">No logs match these filters.</div>
         ) : (
           filteredLogs.map((log) => (
             <div key={log.id} className="flex flex-col sm:flex-row sm:items-start justify-between bg-surface/50 p-3 rounded-lg text-xs gap-2 border border-line">

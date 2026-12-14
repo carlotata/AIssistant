@@ -5,6 +5,9 @@ import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { apiFetch, ensureCsrfToken } from "@/lib/api";
 import type { Quiz } from "@/types/dashboard";
 import { Toast } from "@/components/shared/toast";
+import { ArrowLeft, ArrowRight, Check, LoaderCircle, Plus, Shuffle, X } from "lucide-react";
+import { prefersReducedMotion } from "@/lib/motion";
+import gsap from "gsap";
 
 type QuizQuestion = {
    id: number;
@@ -45,8 +48,10 @@ export function QuizView({
       "all" | "easy" | "medium" | "hard"
    >("all");
    const [difficultyDropdownOpen, setDifficultyDropdownOpen] = useState(false);
+   const [retakeTarget, setRetakeTarget] = useState<Quiz | null>(null);
+   const [showAbandonConfirm, setShowAbandonConfirm] = useState(false);
 
-   // New Quiz Form State
+   // New quiz Form State
    const [showCreateForm, setShowCreateForm] = useState(false);
    const [topic, setTopic] = useState("");
    const [questionCount, setQuestionCount] = useState(5);
@@ -65,32 +70,11 @@ export function QuizView({
          setTopic(topics[Math.floor(Math.random() * topics.length)]);
       } catch (error) {
          console.error("Failed to fetch random topics:", error);
-         // Fallback
-         const fallback = [
-            "Quantum Physics",
-            "World History",
-            "Calculus",
-            "JavaScript Closures",
-            "Photosynthesis",
-            "Macroeconomics",
-            "Web Development",
-            "Artificial Intelligence",
-            "Organic Chemistry",
-            "Art History",
-         ];
-         setTopic(fallback[Math.floor(Math.random() * fallback.length)]);
+         setToast("Couldn't load topics from your files. Type one above.");
       } finally {
          setIsRandomizing(false);
       }
    };
-
-   // Auto-dismiss toast
-   useEffect(() => {
-      if (toast) {
-         const timer = setTimeout(() => setToast(null), 3000);
-         return () => clearTimeout(timer);
-      }
-   }, [toast]);
 
    useEffect(() => {
       const topicParam = searchParams.get("topic");
@@ -109,6 +93,14 @@ export function QuizView({
       }
    }, [searchParams]);
 
+   // Persist in-progress answers so a refresh does not wipe them
+   useEffect(() => {
+      if (!activeQuiz || submissionResult) return;
+      try {
+         sessionStorage.setItem(`quiz-progress-${activeQuiz.id}`, JSON.stringify({ answers: selectedAnswers, idx: currentQuestionIdx }));
+      } catch {}
+   }, [activeQuiz, selectedAnswers, currentQuestionIdx, submissionResult]);
+
    // Listen for quiz deletion event to reset active state
    useEffect(() => {
       const handleQuizDeleted = () => {
@@ -120,57 +112,79 @@ export function QuizView({
 
    const createQuiz = async () => {
       if (!topic.trim()) {
-         setToast("Please enter a topic for the quiz.");
+         setToast("Enter a topic for the quiz");
          return;
       }
       if (isProcessing) return;
       setIsProcessing(true);
       setLoading(true);
-      await ensureCsrfToken();
-      const data = await apiFetch<{ quiz: FullQuiz }>("/quizzes", {
-         method: "POST",
-         body: JSON.stringify({ quizTopic: topic, questionCount, difficulty }),
-      });
-      window.dispatchEvent(new Event("refreshSidebar"));
-      setShowCreateForm(false);
-      setActiveQuiz(data.quiz);
-      setTopic("");
-      setQuestionCount(5);
-      setDifficulty("medium");
-      setLoading(false);
-      setIsProcessing(false);
-      router.push(`${pathname}?view=quiz&quizId=${data.quiz.id}`);
+      try {
+         await ensureCsrfToken();
+         const data = await apiFetch<{ quiz: FullQuiz }>("/quizzes", {
+            method: "POST",
+            body: JSON.stringify({ quizTopic: topic, questionCount, difficulty }),
+         });
+         window.dispatchEvent(new Event("refreshSidebar"));
+         setShowCreateForm(false);
+         setActiveQuiz(data.quiz);
+         setTopic("");
+         setQuestionCount(5);
+         setDifficulty("medium");
+         router.push(`${pathname}?view=quiz&quizId=${data.quiz.id}`);
+      } catch (error) {
+         console.error("Failed to create quiz:", error);
+         setToast("Couldn't create the quiz. Try again.");
+      } finally {
+         setLoading(false);
+         setIsProcessing(false);
+      }
    };
 
    const loadQuiz = async (quizId: number) => {
       if (isProcessing) return;
       setIsProcessing(true);
       setLoading(true);
-      const data = await apiFetch<{ quiz: FullQuiz }>("/quizzes/" + quizId);
-      setActiveQuiz(data.quiz);
+      try {
+         const data = await apiFetch<{ quiz: FullQuiz }>("/quizzes/" + quizId);
+         setActiveQuiz(data.quiz);
 
-      if (data.quiz.state === "COMPLETED") {
-         setSubmissionResult(data.quiz);
-         const initialAnswers: Record<number, number> = {};
-         data.quiz.questions.forEach((q) => {
-            if (q.selectedOptionId) {
-               initialAnswers[q.id] = q.selectedOptionId;
-            }
-         });
-         setSelectedAnswers(initialAnswers);
-      } else {
-         setSubmissionResult(null);
-         setSelectedAnswers({});
+         if (data.quiz.state === "COMPLETED") {
+            setSubmissionResult(data.quiz);
+            const initialAnswers: Record<number, number> = {};
+            data.quiz.questions.forEach((q) => {
+               if (q.selectedOptionId) {
+                  initialAnswers[q.id] = q.selectedOptionId;
+               }
+            });
+            setSelectedAnswers(initialAnswers);
+            setCurrentQuestionIdx(0);
+         } else {
+            setSubmissionResult(null);
+            let restored: Record<number, number> = {};
+            let restoredIdx = 0;
+            try {
+               const raw = sessionStorage.getItem(`quiz-progress-${quizId}`);
+               if (raw) {
+                  const saved = JSON.parse(raw);
+                  if (saved && typeof saved.answers === "object") restored = saved.answers;
+                  if (typeof saved?.idx === "number") restoredIdx = Math.min(Math.max(saved.idx, 0), Math.max(data.quiz.questions.length - 1, 0));
+               }
+            } catch {}
+            setSelectedAnswers(restored);
+            setCurrentQuestionIdx(restoredIdx);
+         }
+      } catch (error) {
+         console.error("Failed to load quiz:", error);
+         setToast("Couldn't load the quiz. Try again.");
+      } finally {
+         setLoading(false);
+         setIsProcessing(false);
       }
-
-      setCurrentQuestionIdx(0);
-      setLoading(false);
-      setIsProcessing(false);
    };
 
    const retakeQuiz = async (quizId: number) => {
       if (isProcessing) {
-         setToast("A quiz is already being processed...");
+         setToast("A quiz is already being processed");
          return;
       }
 
@@ -186,6 +200,7 @@ export function QuizView({
                method: "POST",
             },
          );
+         try { sessionStorage.removeItem(`quiz-progress-${quizId}`); } catch {}
          window.dispatchEvent(new Event("refreshSidebar"));
          setActiveQuiz(data.quiz);
          setLoading(false);
@@ -195,7 +210,7 @@ export function QuizView({
       } catch (error) {
          setIsProcessing(false);
          setLoading(false);
-         setToast("Failed to reset quiz. Please try again.");
+         setToast("Couldn't reset the quiz. Try again");
       }
    };
 
@@ -203,9 +218,12 @@ export function QuizView({
       setDeleteTarget({ id: quizId, type: "quiz" });
    };
 
-   const handleOptionClick = (questionId: number, optionId: number) => {
+   const handleOptionClick = (questionId: number, optionId: number, ev?: React.MouseEvent<HTMLButtonElement>) => {
       if (submissionResult) return;
       setSelectedAnswers((prev) => ({ ...prev, [questionId]: optionId }));
+      if (ev && !prefersReducedMotion()) {
+         gsap.fromTo(ev.currentTarget, { scale: 0.985 }, { scale: 1, duration: 0.18, ease: "power2.out", overwrite: true });
+      }
    };
 
    const submitQuiz = async () => {
@@ -214,9 +232,9 @@ export function QuizView({
       const unansweredCount =
          activeQuiz.questions.length - Object.keys(selectedAnswers).length;
       if (unansweredCount > 0) {
-         setToast(
-            `Please answer ${unansweredCount} more question${unansweredCount === 1 ? "" : "s"}.`,
-         );
+         const firstUnanswered = activeQuiz.questions.findIndex((q) => selectedAnswers[q.id] === undefined);
+         if (firstUnanswered >= 0) setCurrentQuestionIdx(firstUnanswered);
+         setToast(`Question ${firstUnanswered + 1} is not answered yet.`);
          return;
       }
 
@@ -235,15 +253,22 @@ export function QuizView({
             },
          );
          setSubmissionResult(data.quiz);
+         try { sessionStorage.removeItem(`quiz-progress-${activeQuiz.id}`); } catch {}
          window.dispatchEvent(new Event("refreshSidebar"));
       } catch (error) {
          console.error("Quiz submission failed:", error);
+         setToast("Couldn't submit the quiz. Try again.");
       } finally {
          setIsProcessing(false);
       }
    };
 
-   if (loading) return <div className="text-ink2 p-8">Loading</div>;
+   if (loading) return (
+      <div className="flex items-center justify-center gap-3 p-8 text-sm text-ink2" aria-busy="true">
+         <LoaderCircle className="h-5 w-5 animate-spin text-accent" strokeWidth={1.5} />
+         Loading quiz
+      </div>
+   );
 
    if (!activeQuiz) {
       const pending = quizzes.filter((q) => q.state !== "COMPLETED");
@@ -255,37 +280,26 @@ export function QuizView({
                {toast && (
                    <Toast message={toast} onClose={() => setToast(null)} />
                )}
-               <h1 className="text-xl sm:text-2xl font-medium text-foreground mb-4 sm:mb-6">
-                  Create New Quiz
+               <h1 className="text-xl sm:text-2xl font-medium text-ink mb-4 sm:mb-6">
+                  New quiz
                </h1>
                <div className="p-4 sm:p-8 rounded-2xl bg-surface border border-line space-y-5 sm:space-y-6">
                   <div className="relative flex gap-2">
                      <input
                         value={topic}
                         onChange={(e) => setTopic(e.target.value)}
-                        placeholder="Topic"
-                        className="flex-1 bg-surface p-3 sm:p-4 rounded-lg text-foreground border border-line2 focus:border-accent outline-none transition-colors text-sm sm:text-base"
+                        id="quiz-topic" aria-label="Quiz topic" placeholder="Topic"
+                        className="flex-1 bg-surface p-3 sm:p-4 rounded-lg text-ink border border-line2 focus:border-accent outline-none transition-colors text-sm sm:text-base"
                      />
                      <button
                         onClick={randomizeTopic}
                         disabled={isRandomizing}
-                        className="px-3 sm:px-4 rounded-lg bg-press/50 text-accent hover:bg-press hover:text-accent transition-colors border border-line2 hover:border-accent cursor-pointer disabled:opacity-50 disabled:cursor-wait"
-                        title="Randomize Topic">
+                        className="grid min-h-11 min-w-11 place-items-center rounded-lg border border-line2 bg-press/50 px-3 text-accent transition-colors duration-150 hover:border-accent hover:bg-press disabled:opacity-50 disabled:cursor-wait"
+                        aria-label="Shuffle topic">
                         {isRandomizing ? (
                            <div className="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
                         ) : (
-                           <svg
-                              className="w-5 h-5"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24">
-                              <path
-                                 strokeLinecap="round"
-                                 strokeLinejoin="round"
-                                 strokeWidth="2"
-                                 d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                              />
-                           </svg>
+                           <Shuffle className="h-5 w-5" strokeWidth={1.5} />
                         )}
                      </button>
                   </div>
@@ -293,12 +307,10 @@ export function QuizView({
                   {/* Questions Slider */}
                   <div className="space-y-2">
                      <div className="flex items-center justify-between">
-                        <label className="block text-ink2 font-medium text-xs sm:text-xs">
+                        <label htmlFor="question-count" className="block text-ink2 font-medium text-xs sm:text-xs">
                            Questions
                         </label>
-                        <span className="text-accent font-medium text-xs">
-                           {questionCount}
-                        </span>
+                        <output htmlFor="question-count" className="text-accent font-medium text-xs">{questionCount} questions</output>
                      </div>
                      <input
                         type="range"
@@ -308,7 +320,7 @@ export function QuizView({
                         onChange={(e) =>
                            setQuestionCount(parseInt(e.target.value))
                         }
-                        className="w-full h-1.5 bg-press rounded-lg appearance-none cursor-pointer accent-accent hover:accent-accent transition-colors block"
+                        id="question-count" aria-label="Number of questions" className="w-full h-1.5 bg-press rounded-lg appearance-none cursor-pointer accent-accent hover:accent-accent transition-colors block"
                      />
                   </div>
 
@@ -329,7 +341,7 @@ export function QuizView({
                            const colorStyles = {
                               easy:
                                  difficulty === d
-                                    ? "bg-pos border-pos text-onaccent"
+                                    ? "bg-pos/15 border-pos text-ink"
                                     : "bg-press border-line2 text-ink2 hover:border-pos/50",
                               medium:
                                  difficulty === d
@@ -337,14 +349,15 @@ export function QuizView({
                                     : "bg-press border-line2 text-ink2 hover:border-highlight",
                               hard:
                                  difficulty === d
-                                    ? "bg-neg border-neg text-onaccent"
+                                    ? "bg-neg/15 border-neg text-ink"
                                     : "bg-press border-line2 text-ink2 hover:border-neg/50",
                            };
                            return (
                               <button
                                  key={d}
                                  onClick={() => setDifficulty(d)}
-                                 className={`px-3 py-2.5 rounded-lg text-xs font-medium transition-colors border ${colorStyles[d]} cursor-pointer`}>
+                                 aria-pressed={difficulty === d}
+                                 className={`min-h-11 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors duration-150 border ${colorStyles[d]} cursor-pointer`}>
                                  {d}
                               </button>
                            );
@@ -357,8 +370,8 @@ export function QuizView({
                         <button
                            onClick={createQuiz}
                            disabled={isProcessing}
-                           className="w-full p-3.5 sm:p-4 rounded-lg bg-accentfill text-onaccent font-medium hover:bg-accentfill cursor-pointer text-sm sm:text-base">
-                           Create Quiz
+                           className="w-full p-3.5 sm:p-4 rounded-lg bg-accentfill text-onaccent font-medium hover:bg-accentfill/90 active:scale-[0.98] cursor-pointer text-sm sm:text-base">
+                           Create quiz
                         </button>
                         <button
                            onClick={() => {
@@ -378,25 +391,52 @@ export function QuizView({
 
       return (
          <div className="max-w-2xl mx-auto py-4 sm:py-8 space-y-8">
+         
+         {retakeTarget && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-bg/80 p-4">
+               <div role="dialog" aria-modal="true" aria-labelledby="retake-title" className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6">
+                  <h2 id="retake-title" className="text-lg font-medium text-ink">Retake this quiz?</h2>
+                  <p className="mt-2 text-sm text-ink2">Your previous score ({retakeTarget.score}%) on {retakeTarget.quizTopic} will be replaced. This cannot be undone.</p>
+                  <div className="mt-6 flex gap-3">
+                     <button type="button" onClick={() => setRetakeTarget(null)} className="min-h-11 flex-1 rounded-lg border border-line2 bg-surface font-medium text-ink transition-colors duration-150 hover:bg-raised active:scale-[0.98]">Cancel</button>
+                     <button type="button" onClick={() => { const id = retakeTarget.id; setRetakeTarget(null); void retakeQuiz(id); }} className="min-h-11 flex-1 rounded-lg bg-accentfill font-medium text-onaccent transition-colors duration-150 hover:bg-accentfill/90 active:scale-[0.98]">Retake</button>
+                  </div>
+               </div>
+            </div>
+         )}
+         {showAbandonConfirm && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-bg/80 p-4">
+               <div role="dialog" aria-modal="true" aria-labelledby="abandon-title" className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6">
+                  <h2 id="abandon-title" className="text-lg font-medium text-ink">Leave this quiz?</h2>
+                  <p className="mt-2 text-sm text-ink2">Your answers so far are saved on this device — you can come back and finish. Leaving will not submit anything.</p>
+                  <div className="mt-6 flex gap-3">
+                     <button type="button" onClick={() => setShowAbandonConfirm(false)} className="min-h-11 flex-1 rounded-lg border border-line2 bg-surface font-medium text-ink transition-colors duration-150 hover:bg-raised active:scale-[0.98]">Keep going</button>
+                     <button type="button" onClick={() => { setShowAbandonConfirm(false); doBack(); }} className="min-h-11 flex-1 rounded-lg bg-accentfill font-medium text-onaccent transition-colors duration-150 hover:bg-accentfill/90 active:scale-[0.98]">Leave quiz</button>
+                  </div>
+               </div>
+            </div>
+         )}
+            <h1 className="text-xl font-medium text-ink">Quizzes</h1>
             <button
                onClick={() => setShowCreateForm(true)}
-               className="w-full p-6 rounded-xl bg-accentfill text-onaccent font-medium text-lg hover:bg-accentfill transition-colors shadow-lg cursor-pointer">
-               Create New Quiz +
+               className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accentfill px-5 py-3 text-base font-medium text-onaccent transition-colors duration-150 hover:bg-accentfill/90 active:scale-[0.98] cursor-pointer">
+               <Plus className="h-4 w-4" strokeWidth={1.5} />
+               Create new quiz
             </button>
             <div>
-               <h1 className="text-lg font-medium text-foreground mb-4">
-                  Pending Quizzes
-               </h1>
+               <h2 className="text-lg font-medium text-ink mb-4">
+                  Pending quizzes
+               </h2>
                <div className="space-y-3">
                   {pending.length === 0 && (
                      <p className="text-muted text-sm">
-                        No pending quizzes.
+                        No pending quizzes. Create one above when you are ready.
                      </p>
                   )}
                   {pending.map((q) => (
                      <div
                         key={q.id}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between p-5 rounded-xl bg-surface dark:bg-surface border border-line2 dark:border-line2 text-foreground gap-4">
+                        className="flex flex-col sm:flex-row sm:items-center justify-between p-5 rounded-xl bg-surface dark:bg-surface border border-line2 dark:border-line2 text-ink gap-4">
                         <span className="font-medium truncate">
                            {q.quizTopic}{" "}
                            <span className="text-xs text-muted">
@@ -407,8 +447,8 @@ export function QuizView({
                            <button
                               onClick={() => loadQuiz(q.id)}
                               disabled={isProcessing}
-                              className="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-accentfill text-onaccent text-sm font-medium hover:bg-accentfill cursor-pointer">
-                              Take Now
+                              className="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-accentfill text-onaccent text-sm font-medium hover:bg-accentfill/90 active:scale-[0.98] cursor-pointer">
+                              Take now
                            </button>
                            <button
                               onClick={() => deleteQuiz(q.id)}
@@ -423,25 +463,26 @@ export function QuizView({
             </div>
             <div>
                <div className="flex flex-col gap-3 mb-4">
-                  <h1 className="text-lg font-medium text-foreground">
-                     Completed Quizzes
-                  </h1>
+                  <h2 className="text-lg font-medium text-ink">
+                     Completed quizzes
+                  </h2>
                   <div className="flex flex-col sm:flex-row gap-3 w-full">
                      <input
-                        placeholder="Filter topics"
+                        aria-label="Filter by topic" placeholder="Filter topics"
                         value={topicFilter}
                         onChange={(e) => setTopicFilter(e.target.value)}
-                        className="flex-1 w-full bg-raised dark:bg-raised px-4 py-2.5 rounded-lg text-sm text-foreground border border-line2 dark:border-line2 focus:ring-2 focus:ring-accent/20 outline-none transition-colors"
+                        className="flex-1 w-full bg-raised dark:bg-raised px-4 py-2.5 rounded-lg text-sm text-ink border border-line2 dark:border-line2 focus:ring-2 focus:ring-accent/20 outline-none transition-colors"
                      />
                      {/* Custom dropdown — avoids native select overlapping cards on mobile */}
                      <div className="relative w-full sm:w-40">
                         <button
                            type="button"
                            onClick={() => setDifficultyDropdownOpen((o) => !o)}
-                           className="w-full flex items-center justify-between bg-raised dark:bg-raised px-4 py-2.5 rounded-lg text-sm text-foreground border border-line2 dark:border-line2 focus:ring-2 focus:ring-accent/20 outline-none transition-colors cursor-pointer">
+                            aria-expanded={difficultyDropdownOpen} aria-haspopup="listbox"
+                           className="w-full flex items-center justify-between bg-raised dark:bg-raised px-4 py-2.5 rounded-lg text-sm text-ink border border-line2 dark:border-line2 focus:ring-2 focus:ring-accent/20 outline-none transition-colors cursor-pointer">
                            <span>
                               {difficultyFilter === "all"
-                                 ? "All Difficulty"
+                                 ? "All difficulty"
                                  : difficultyFilter.charAt(0).toUpperCase() +
                                    difficultyFilter.slice(1)}
                            </span>
@@ -472,7 +513,7 @@ export function QuizView({
                                     ["all", "easy", "medium", "hard"] as const
                                  ).map((opt) => (
                                     <button
-                                       key={opt}
+                                       key={opt} role="option" aria-selected={difficultyFilter === opt}
                                        type="button"
                                        onClick={() => {
                                           setDifficultyFilter(opt);
@@ -483,10 +524,10 @@ export function QuizView({
                                                            difficultyFilter ===
                                                            opt
                                                               ? "bg-accentsoft text-accent dark:text-accent font-medium"
-                                                              : "text-foreground hover:bg-raised dark:hover:bg-press/50"
+                                                              : "text-ink hover:bg-raised dark:hover:bg-press/50"
                                                         }`}>
                                        {opt === "all"
-                                          ? "All Difficulty"
+                                          ? "All difficulty"
                                           : opt.charAt(0).toUpperCase() +
                                             opt.slice(1)}
                                     </button>
@@ -510,7 +551,7 @@ export function QuizView({
                            q.difficulty === difficultyFilter,
                      ).length === 0 && (
                      <p className="text-muted text-sm ">
-                        No matching completed quizzes found.
+                        No completed quizzes match your filters.
                      </p>
                   )}
                   {completed
@@ -529,7 +570,7 @@ export function QuizView({
                            key={q.id}
                            className="bg-surface dark:bg-surface border border-line2 dark:border-line2 rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between group transition-shadow hover:shadow-sm gap-4">
                            <div className="space-y-1 flex-1 min-w-0">
-                              <p className="font-medium text-foreground truncate">
+                              <p className="font-medium text-ink truncate">
                                  {q.quizTopic}
                               </p>
                               <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
@@ -562,15 +603,15 @@ export function QuizView({
                                  Review
                               </button>
                               <button
-                                 onClick={() => retakeQuiz(q.id)}
+                                 onClick={() => setRetakeTarget(q)}
                                  disabled={isProcessing}
-                                 className="flex-1 md:flex-initial px-4 py-2 rounded-lg bg-raised dark:bg-raised text-foreground text-sm font-medium hover:bg-raised dark:hover:bg-press transition-colors cursor-pointer">
+                                 className="flex-1 md:flex-initial px-4 py-2 rounded-lg bg-raised dark:bg-raised text-ink text-sm font-medium hover:bg-raised dark:hover:bg-press transition-colors cursor-pointer">
                                  Retake
                               </button>
                               <button
                                  onClick={() => deleteQuiz(q.id)}
                                  disabled={isProcessing}
-                                 className="p-2 rounded-lg bg-neg/10 text-neg dark:text-neg text-sm font-medium hover:bg-neg/20 transition-colors cursor-pointer">
+                                 aria-label={`Delete ${q.quizTopic}`} className="grid min-h-11 min-w-11 place-items-center rounded-lg bg-neg/10 p-2 text-sm font-medium text-neg transition-colors duration-150 hover:bg-neg/20 cursor-pointer">
                                  <svg
                                     className="h-4 w-4"
                                     fill="none"
@@ -598,10 +639,25 @@ export function QuizView({
    const totalQuestions = quizToDisplay.questions.length;
    const answeredCount = Object.keys(selectedAnswers).length;
 
-   const handleBack = () => {
+   const correctCount = submissionResult
+      ? submissionResult.questions.filter((q) => q.options.find((o) => o.id === selectedAnswers[q.id])?.isCorrect).length
+      : 0;
+   const firstWrongIdx = submissionResult
+      ? submissionResult.questions.findIndex((q) => !q.options.find((o) => o.id === selectedAnswers[q.id])?.isCorrect)
+      : -1;
+
+   const doBack = () => {
       setActiveQuiz(null);
       setShowCreateForm(false);
       router.replace(`${pathname}?view=quiz`);
+   };
+
+   const handleBack = () => {
+      if (!submissionResult && Object.keys(selectedAnswers).length > 0) {
+         setShowAbandonConfirm(true);
+         return;
+      }
+      doBack();
    };
 
    return (
@@ -614,10 +670,11 @@ export function QuizView({
             <button
                onClick={handleBack}
                disabled={isProcessing}
-               className="text-muted hover:text-foreground cursor-pointer shrink-0">
-               ← Back
+               className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-3 text-muted transition-colors duration-150 hover:bg-raised hover:text-ink cursor-pointer">
+               <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
+               Back
             </button>
-            <h1 className="text-lg sm:text-xl font-medium text-foreground truncate">
+            <h1 className="text-lg sm:text-xl font-medium text-ink truncate">
                {quizToDisplay.quizTopic}
             </h1>
             {submissionResult && (
@@ -634,11 +691,11 @@ export function QuizView({
                   Question {currentQuestionIdx + 1} of {totalQuestions}
                </span>
                {submissionResult ? (
-                  <span>Review Mode</span>
+                  <span>Review mode</span>
                ) : (
                   <span>
                      {Math.round((answeredCount / totalQuestions) * 100)}%
-                     Complete
+                     complete
                   </span>
                )}
             </div>
@@ -664,9 +721,9 @@ export function QuizView({
                      <button
                         key={q.id}
                         onClick={() => setCurrentQuestionIdx(i)}
-                        className={`h-8 w-8 sm:h-10 sm:w-10 rounded-full text-xs sm:text-xs font-medium transition-colors duration-200 cursor-pointer border-2 ${
+                        aria-label={`Question ${i + 1}${isCurrent ? ", current" : ""}${submissionResult ? (q.options.find((o) => o.id === selectedAnswers[q.id])?.isCorrect ? ", correct" : ", incorrect") : selectedAnswers[q.id] !== undefined ? ", answered" : ", not answered"}`} className={`h-11 w-11 sm:h-10 sm:w-10 rounded-full text-xs font-medium transition-colors duration-150 cursor-pointer border-2 ${
                            isCurrent
-                              ? "border-accent bg-accentfill text-onaccent shadow-lg scale-105"
+                              ? "border-accent bg-accentfill text-onaccent"
                               : stateClasses
                         }`}>
                         {i + 1}
@@ -676,14 +733,44 @@ export function QuizView({
             </div>
          </div>
 
-         <div className="w-full bg-surface dark:bg-surface border border-line2 dark:border-line2 rounded-xl p-6 sm:p-8 shadow-lg flex flex-col min-h-87.5 sm:min-h-100">
+         {submissionResult && (
+             <div className="mb-6 rounded-xl border border-line bg-surface p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                   <div>
+                      <p className="text-xs font-medium text-muted">Your score</p>
+                      <p className="mt-1 text-3xl font-medium tabular-nums text-ink">{submissionResult.score}%</p>
+                      <p className="mt-1 text-sm text-ink2">{correctCount} of {totalQuestions} correct · Mastery by topic updated</p>
+                   </div>
+                   <div className="flex flex-wrap gap-2">
+                      {firstWrongIdx >= 0 && (
+                         <button type="button" onClick={() => setCurrentQuestionIdx(firstWrongIdx)} className="min-h-11 rounded-lg border border-line2 bg-surface px-4 font-medium text-ink transition-colors duration-150 hover:bg-raised active:scale-[0.98]">Review mistakes</button>
+                      )}
+                      <button type="button" onClick={() => { setActiveQuiz(null); setSubmissionResult(null); setSelectedAnswers({}); setShowCreateForm(true); router.replace(`${pathname}?view=quiz`); }} className="min-h-11 rounded-lg bg-accentfill px-4 font-medium text-onaccent transition-colors duration-150 hover:bg-accentfill/90 active:scale-[0.98]">New quiz</button>
+                      <button type="button" onClick={() => router.push(`${pathname}?view=chat`)} className="min-h-11 rounded-lg border border-line2 bg-surface px-4 font-medium text-ink transition-colors duration-150 hover:bg-raised active:scale-[0.98]">Chat</button>
+                   </div>
+                </div>
+             </div>
+          )}
+          <div className="w-full bg-surface dark:bg-surface border border-line2 dark:border-line2 rounded-xl p-6 sm:p-8 flex flex-col min-h-87.5 sm:min-h-100">
             <div className="grow">
-               <h2 className="text-base sm:text-lg font-medium text-foreground mb-6">
+               <h2 className="text-base sm:text-lg font-medium text-ink mb-6">
                   {currentQuestionIdx + 1}. {question.questionText}
                </h2>
 
-               <div className="space-y-3">
-                  {question.options.map((option) => {
+               <div className="space-y-3" onKeyDown={(e) => {
+                   if (submissionResult) return;
+                   const options = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button"));
+                   const currentIdx = options.indexOf(document.activeElement as HTMLButtonElement);
+                   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                      e.preventDefault();
+                      const next = e.key === "ArrowDown" ? Math.min(currentIdx + 1, options.length - 1) : Math.max(currentIdx - 1, 0);
+                      options[next >= 0 ? next : 0]?.focus();
+                   } else if (/^[1-4]$/.test(e.key)) {
+                      const opt = question.options[parseInt(e.key) - 1];
+                      if (opt) { handleOptionClick(question.id, opt.id); options[parseInt(e.key) - 1]?.focus(); }
+                   }
+                }}>
+                   {question.options.map((option) => {
                      const isSelected =
                         selectedAnswers[question.id] === option.id;
                      const isCorrect = option.isCorrect;
@@ -691,7 +778,7 @@ export function QuizView({
                      let baseClasses =
                         "w-full text-left px-4 sm:px-5 py-3 rounded-lg border transition-colors font-medium text-sm cursor-pointer";
                      let stateClasses =
-                        "bg-raised dark:bg-raised border-line2 dark:border-line2 text-foreground hover:border-accent";
+                        "bg-raised dark:bg-raised border-line2 dark:border-line2 text-ink hover:border-accent";
 
                      if (submissionResult) {
                         if (isCorrect) {
@@ -712,19 +799,17 @@ export function QuizView({
                      return (
                         <button
                            key={option.id}
-                           onClick={() =>
-                              handleOptionClick(question.id, option.id)
-                           }
+                           onClick={(e) => handleOptionClick(question.id, option.id, e)}
                            disabled={!!submissionResult || isProcessing}
                            className={`${baseClasses} ${stateClasses} flex justify-between items-center`}>
                            <span className="flex-1 pr-2">
                               {option.optionText}
                            </span>
                            {submissionResult && isCorrect && (
-                              <span className="font-medium shrink-0">✓</span>
+                              <Check className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                            )}
                            {submissionResult && isSelected && !isCorrect && (
-                              <span className="font-medium shrink-0">✕</span>
+                              <X className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                            )}
                         </button>
                      );

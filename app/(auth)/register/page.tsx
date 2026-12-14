@@ -20,6 +20,13 @@ const registerSchema = z.object({
   path: ["confirmPassword"],
 });
 
+const FIELD_IDS: Record<string, string> = {
+  name: "name",
+  email: "email",
+  password: "password",
+  confirmPassword: "confirm-password",
+};
+
 export default function RegisterPage() {
   const router = useRouter();
   const { register, user, loading: authLoading } = useAuth();
@@ -39,22 +46,43 @@ export default function RegisterPage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const clearFieldError = (key: string) =>
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setValidationError(null);
+    setFieldErrors({});
 
     const result = registerSchema.safeParse({ name, email, password, confirmPassword });
 
     if (!result.success) {
-      setValidationError(result.error.issues[0]?.message || "Invalid input");
+      const map: Record<string, string> = {};
+      for (const issue of result.error.issues) {
+        const key = String(issue.path[0] ?? "form");
+        if (!map[key]) map[key] = issue.message;
+      }
+      setFieldErrors(map);
+      const firstField = Object.keys(FIELD_IDS).find((k) => map[k]);
+      if (firstField) {
+        document.getElementById(FIELD_IDS[firstField])?.focus();
+      } else {
+        setValidationError(result.error.issues[0]?.message || "Invalid input");
+      }
       return;
     }
 
     setIsSubmitting(true);
     try {
       await register(name.trim(), email.trim(), password);
-      router.push("/");
+      router.push("/dashboard");
     } catch (err) {
       if (err instanceof Error) {
         setValidationError(err.message);
@@ -69,6 +97,7 @@ export default function RegisterPage() {
   const inputClass =
     "mt-2 w-full rounded-lg border border-line2 bg-raised px-4 py-3 text-base text-ink placeholder:text-muted outline-none transition-colors duration-150 focus:border-accent focus:ring-2 focus:ring-accent/20";
   const labelClass = "block text-sm font-medium text-ink2";
+  const errorClass = "mt-1.5 text-xs text-neg";
 
   return (
     <AuthShell>
@@ -96,10 +125,13 @@ export default function RegisterPage() {
               autoFocus
               required
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => { setName(e.target.value); clearFieldError("name"); }}
               placeholder="Ada Student"
+              aria-invalid={!!fieldErrors.name}
+              aria-describedby={fieldErrors.name ? "name-error" : undefined}
               className={inputClass}
             />
+            {fieldErrors.name && <p id="name-error" className={errorClass}>{fieldErrors.name}</p>}
           </div>
 
           <div>
@@ -112,10 +144,13 @@ export default function RegisterPage() {
               inputMode="email"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { setEmail(e.target.value); clearFieldError("email"); }}
               placeholder="ada@example.com"
+              aria-invalid={!!fieldErrors.email}
+              aria-describedby={fieldErrors.email ? "email-error" : undefined}
               className={inputClass}
             />
+            {fieldErrors.email && <p id="email-error" className={errorClass}>{fieldErrors.email}</p>}
           </div>
 
           <div>
@@ -128,18 +163,19 @@ export default function RegisterPage() {
                 autoComplete="new-password"
                 required
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => { setPassword(e.target.value); clearFieldError("password"); }}
                 onKeyDown={(e) => setCapsLock(e.getModifierState?.("CapsLock") ?? false)}
                 onBlur={() => setCapsLock(false)}
                 placeholder="Minimum 8 characters"
-                aria-describedby="password-hint"
+                aria-invalid={!!fieldErrors.password}
+                aria-describedby={fieldErrors.password ? "password-hint password-error" : "password-hint"}
                 className={`${inputClass} pr-12`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-muted transition-colors duration-150 hover:text-ink2"
+                className="absolute right-3 top-1/2 grid min-h-11 min-w-11 -translate-y-1/2 place-items-center rounded-lg text-muted transition-colors duration-150 hover:text-ink2"
               >
                 {showPassword ? (
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5"><path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
@@ -151,6 +187,7 @@ export default function RegisterPage() {
             <p id="password-hint" className="mt-2 text-xs text-muted">
               At least 8 characters, including one number
             </p>
+            {fieldErrors.password && <p id="password-error" className={errorClass}>{fieldErrors.password}</p>}
             {capsLock && <p className="mt-1 text-xs text-accent">Caps Lock is on</p>}
           </div>
 
@@ -163,10 +200,13 @@ export default function RegisterPage() {
               autoComplete="new-password"
               required
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              onChange={(e) => { setConfirmPassword(e.target.value); clearFieldError("confirmPassword"); }}
               placeholder="Re-enter password"
+              aria-invalid={!!fieldErrors.confirmPassword}
+              aria-describedby={fieldErrors.confirmPassword ? "confirm-password-error" : undefined}
               className={inputClass}
             />
+            {fieldErrors.confirmPassword && <p id="confirm-password-error" className={errorClass}>{fieldErrors.confirmPassword}</p>}
           </div>
 
           <button

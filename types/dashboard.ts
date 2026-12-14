@@ -18,6 +18,7 @@ export type ChatMessage = {
   content: string;
   conversationId?: number;
   attachments?: { name: string; type: string; url?: string }[];
+  error?: boolean;
 };
 
 export type StudyQuestion = {

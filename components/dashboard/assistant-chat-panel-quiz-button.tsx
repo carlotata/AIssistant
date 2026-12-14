@@ -9,6 +9,8 @@ export function QuizGeneratorButton({ topic, count, conversationId, onNavigate, 
     const [difficulty, setDifficulty] = useState<Difficulty>('medium');
     const [isGenerating, setIsGenerating] = useState(false);
     const [showSettings, setShowSettings] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [confirmRetake, setConfirmRetake] = useState(false);
     
     const capitalizedTopic = topic.charAt(0).toUpperCase() + topic.slice(1);
 
@@ -24,9 +26,9 @@ export function QuizGeneratorButton({ topic, count, conversationId, onNavigate, 
                 {(!existingQuiz || existingQuiz.state !== 'COMPLETED') && (
                     <button 
                         onClick={() => setShowSettings(!showSettings)}
-                        className="text-xs font-medium text-ink2 hover:text-ink cursor-pointer whitespace-nowrap"
+                        aria-expanded={showSettings} className="inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-medium text-ink2 transition-colors duration-150 hover:bg-raised hover:text-ink cursor-pointer whitespace-nowrap"
                     >
-                        {showSettings ? "Close Settings" : "Quiz Settings"}
+                        {showSettings ? "Close settings" : "Quiz settings"}
                     </button>
                 )}
             </div>
@@ -36,11 +38,11 @@ export function QuizGeneratorButton({ topic, count, conversationId, onNavigate, 
                     {/* Questions Slider */}
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                            <span className="text-ink2 font-medium text-xs">Questions</span>
-                            <span className="text-accent font-medium text-xs">{quizQuestionCount}</span>
+                            <label htmlFor="chat-quiz-count" className="text-ink2 font-medium text-xs">Questions</label>
+                            <output htmlFor="chat-quiz-count" className="text-accent font-medium text-xs">{quizQuestionCount} questions</output>
                         </div>
                         <input 
-                            type="range" min="1" max="10" value={quizQuestionCount} 
+                            id="chat-quiz-count" aria-label="Number of questions" type="range" min="1" max="10" value={quizQuestionCount} 
                             onChange={e => setQuizQuestionCount(parseInt(e.target.value))} 
                             className="w-full h-1.5 bg-press rounded-lg appearance-none cursor-pointer accent-accent hover:accent-accent transition-colors" 
                         />
@@ -53,15 +55,16 @@ export function QuizGeneratorButton({ topic, count, conversationId, onNavigate, 
                             {(['easy', 'medium', 'hard'] as Difficulty[]).map((d) => {
                                 // Color mapping
                                 const colorStyles = {
-                                    easy: difficulty === d ? 'bg-pos border-pos text-onaccent' : 'bg-press border-line2 text-ink2 hover:border-pos/50',
+                                    easy: difficulty === d ? 'bg-pos/15 border-pos text-ink' : 'bg-press border-line2 text-ink2 hover:border-pos/50',
                                     medium: difficulty === d ? 'bg-accentsoft border-accent text-accent' : 'bg-press border-line2 text-ink2 hover:border-highlight',
-                                    hard: difficulty === d ? 'bg-neg border-neg text-onaccent' : 'bg-press border-line2 text-ink2 hover:border-neg/50'
+                                    hard: difficulty === d ? 'bg-neg/15 border-neg text-ink' : 'bg-press border-line2 text-ink2 hover:border-neg/50'
                                 };
                                 return (
                                     <button
                                         key={d}
                                         onClick={() => setDifficulty(d)}
-                                        className={`px-2 py-2 rounded-lg text-xs font-medium transition-colors border ${colorStyles[d]} cursor-pointer`}
+                                        aria-pressed={difficulty === d}
+                                        className={`min-h-11 px-2 py-2 rounded-lg text-xs font-medium transition-colors duration-150 border ${colorStyles[d]} cursor-pointer`}
                                     >
                                         {d}
                                     </button>
@@ -75,51 +78,78 @@ export function QuizGeneratorButton({ topic, count, conversationId, onNavigate, 
             {!existingQuiz || existingQuiz.state !== 'COMPLETED' ? (
                 <button 
                     onClick={async () => {
+                        setError(null);
                         setIsGenerating(true);
-                        await ensureCsrfToken();
-                        const response = await apiFetch<{ quiz: { id: number } }>("/quizzes", {
-                            method: "POST",
-                            body: JSON.stringify({ quizTopic: topic, questionCount: quizQuestionCount, difficulty, conversationId })
-                        });
-                        window.dispatchEvent(new Event('refreshSidebar'));
-                        onNavigate(`quiz&quizId=${response.quiz.id}`);
+                        try {
+                            await ensureCsrfToken();
+                            const response = await apiFetch<{ quiz: { id: number } }>("/quizzes", {
+                                method: "POST",
+                                body: JSON.stringify({ quizTopic: topic, questionCount: quizQuestionCount, difficulty, conversationId })
+                            });
+                            window.dispatchEvent(new Event('refreshSidebar'));
+                            onNavigate(`quiz&quizId=${response.quiz.id}`);
+                        } catch (err) {
+                            console.error("Failed to generate quiz:", err);
+                            setError("Couldn't generate the quiz. Try again.");
+                        } finally {
+                            setIsGenerating(false);
+                        }
                     }}
                     disabled={isGenerating}
-                    className="w-full rounded-xl bg-accentfill px-4 py-3 text-sm font-medium text-onaccent hover:bg-accentfill active:scale-[0.98] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-accentfill px-4 py-3 text-sm font-medium text-onaccent transition-colors duration-150 hover:bg-accentfill/90 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                 >
                     {isGenerating ? (
                         <>
-                            <div className="h-4 w-4 border-2 border-line border-t-white rounded-full animate-spin" />
-                            Generating...
+                            <div className="h-4 w-4 border-2 border-line border-t-onaccent rounded-full animate-spin" />
+                            Generating
                         </>
                     ) : (
-                        "Take Practice Quiz"
+                        "Take practice quiz"
                     )}
                 </button>
             ) : (
                 <div className="flex flex-col sm:flex-row gap-2">
                     <button 
                         onClick={() => onNavigate(`quiz&quizId=${existingQuiz.id}`)}
-                        className="w-full flex-1 rounded-xl bg-pos px-4 py-2.5 text-sm font-medium text-onaccent hover:bg-pos transition-colors cursor-pointer"
+                        className="min-h-11 w-full flex-1 rounded-lg bg-pos px-4 py-2.5 text-sm font-medium text-onaccent transition-colors duration-150 hover:bg-pos/90 active:scale-[0.98] cursor-pointer"
                     >
-                        View Results
+                        View results
                     </button>
                     <button 
-                        onClick={async () => {
-                            setIsGenerating(true);
-                            await ensureCsrfToken();
-                            const response = await apiFetch<{ quiz: { id: number } }>(`/quizzes/${existingQuiz.id}/reset`, {
-                                method: "POST"
-                            });
-                            setIsGenerating(false);
-                            window.dispatchEvent(new Event('refreshSidebar'));
-                            onNavigate(`quiz&quizId=${response.quiz.id}`);
-                        }}
+                        onClick={() => setConfirmRetake(true)}
                         disabled={isGenerating}
-                        className="w-full flex-1 rounded-xl bg-press px-4 py-2.5 text-sm font-medium text-ink hover:bg-press transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                        className="flex min-h-11 w-full flex-1 items-center justify-center gap-2 rounded-lg bg-press px-4 py-2.5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-raised active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                     >
-                        {isGenerating ? <div className="h-4 w-4 border-2 border-line border-t-white rounded-full animate-spin" /> : "Retake"}
+                        {isGenerating ? <div className="h-4 w-4 border-2 border-line border-t-onaccent rounded-full animate-spin" /> : "Retake"}
                     </button>
+                </div>
+            )}
+            {error && <p role="alert" className="text-sm text-neg">{error}</p>}
+            {confirmRetake && existingQuiz && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-bg/80 p-4">
+                    <div role="dialog" aria-modal="true" aria-labelledby="chat-retake-title" className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6">
+                        <h2 id="chat-retake-title" className="text-lg font-medium text-ink">Retake this quiz?</h2>
+                        <p className="mt-2 text-sm text-ink2">Your previous score ({existingQuiz.score}%) on {existingQuiz.quizTopic} will be replaced. This cannot be undone.</p>
+                        <div className="mt-6 flex gap-3">
+                            <button type="button" onClick={() => setConfirmRetake(false)} className="min-h-11 flex-1 rounded-lg border border-line2 bg-surface font-medium text-ink transition-colors duration-150 hover:bg-raised active:scale-[0.98]">Cancel</button>
+                            <button type="button" disabled={isGenerating} onClick={async () => {
+                                setConfirmRetake(false);
+                                setError(null);
+                                setIsGenerating(true);
+                                try {
+                                    await ensureCsrfToken();
+                                    const response = await apiFetch<{ quiz: { id: number } }>(`/quizzes/${existingQuiz.id}/reset`, { method: "POST" });
+                                    window.dispatchEvent(new Event('refreshSidebar'));
+                                    onNavigate(`quiz&quizId=${response.quiz.id}`);
+                                } catch (err) {
+                                    console.error("Failed to retake quiz:", err);
+                                    setError("Couldn't retake the quiz. Try again.");
+                                } finally {
+                                    setIsGenerating(false);
+                                }
+                            }} className="min-h-11 flex-1 rounded-lg bg-accentfill font-medium text-onaccent transition-colors duration-150 hover:bg-accentfill/90 active:scale-[0.98] disabled:opacity-50">Retake</button>
+                        </div>
+                    </div>
                 </div>
             )}
         </div>
