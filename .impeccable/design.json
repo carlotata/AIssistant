@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T00:30:56+08:00",
+  "title": "Design System: AIssistant",
+  "extensions": {
+    "colorMeta": {
+      "highlighter-amber": {
+        "role": "primary",
+        "displayName": "Highlighter Amber",
+        "canonical": "#b45309",
+        "tonalRamp": ["#2b1400", "#571f00", "#8a3a05", "#b45309", "#d97f22", "#efa94f", "#f8cd8a", "#fbeed3"]
+      },
+      "highlighter-amber-deep": {
+        "role": "primary",
+        "displayName": "Highlighter Amber Deep",
+        "canonical": "#92400e",
+        "tonalRamp": ["#221000", "#431c00", "#6b3005", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fde9c8"]
+      },
+      "highlighter-stroke": {
+        "role": "primary",
+        "displayName": "Highlighter Stroke",
+        "canonical": "#e9a33b",
+        "tonalRamp": ["#3a2403", "#6e4508", "#a86e14", "#e9a33b", "#f2bc66", "#f8d29b", "#fce8c8", "#fdf3e0"]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f7f4ee",
+        "tonalRamp": ["#161513", "#2b2825", "#45403a", "#6d6353", "#aaa398", "#d8d2c6", "#efe9df", "#f7f4ee"]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "#fdfbf7",
+        "tonalRamp": ["#1c1a18", "#33302c", "#57534c", "#857f73", "#b3ada1", "#ddd8cd", "#f1ece2", "#fdfbf7"]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised",
+        "canonical": "#efe9df",
+        "tonalRamp": ["#262421", "#403c37", "#655f55", "#8a847a", "#aaa398", "#cfc9bb", "#efe9df", "#faf7f0"]
+      },
+      "press": {
+        "role": "neutral",
+        "displayName": "Press",
+        "canonical": "#e6ddcd",
+        "tonalRamp": ["#2f2b27", "#4a453f", "#726a5e", "#948c7d", "#b3ab9c", "#d5cfc1", "#ece5d6", "#f7f2e7"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1f1b16",
+        "tonalRamp": ["#f7f4ee", "#efe9de", "#d8d2c6", "#aaa398", "#6d6353", "#5e554a", "#3a352e", "#1f1b16"]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "#5e554a",
+        "tonalRamp": ["#f1ece2", "#e3ddd0", "#c9c2b2", "#aaa398", "#857f73", "#5e554a", "#403a33", "#26221d"]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#6d6353",
+        "tonalRamp": ["#f7f4ee", "#eae5da", "#d5cfc1", "#b3ab9c", "#948c7d", "#6d6353", "#57534c", "#33302c"]
+      },
+      "positive": {
+        "role": "semantic",
+        "displayName": "Positive",
+        "canonical": "#16a34a",
+        "tonalRamp": ["#052e16", "#14532d", "#166534", "#16a34a", "#22c55e", "#4ade80", "#86efac", "#dcfce7"]
+      },
+      "negative": {
+        "role": "semantic",
+        "displayName": "Negative",
+        "canonical": "#dc2626",
+        "tonalRamp": ["#450a0a", "#7f1d1d", "#991b1b", "#dc2626", "#ef4444", "#f87171", "#fca5a5", "#fee2e2"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Landing hero headline only." },
+      "headline": { "displayName": "Headline", "purpose": "Section headings on marketing and auth surfaces." },
+      "title": { "displayName": "Title", "purpose": "Page titles and card headings." },
+      "body": { "displayName": "Body", "purpose": "Interface text, answers, descriptions." },
+      "label": { "displayName": "Label", "purpose": "Form labels, nav items, buttons — sentence case." },
+      "meta-mono": { "displayName": "Meta Mono", "purpose": "Counts, dates, week markers; tabular where numbers align." }
+    },
+    "shadows": [
+      { "name": "floating-preview", "value": "0 8px 24px rgba(0,0,0,0.06)", "purpose": "Product preview window and objects floating over a page." },
+      { "name": "modal", "value": "0 25px 50px -12px rgba(0,0,0,0.25)", "purpose": "Dialogs only." },
+      { "name": "small-raised", "value": "0 1px 2px rgba(0,0,0,0.05)", "purpose": "Stat cards and similar raised tiles, used sparingly." }
+    ],
+    "motion": [
+      { "name": "ease-out-standard", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "The single easing family for hover, entrance, and transitions (150-600ms)." },
+      { "name": "rise", "value": "rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both", "purpose": "Entrances: opacity 0->1, translateY 10px->0, staggered by 40-120ms." },
+      { "name": "bar-grow", "value": "bar-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both", "purpose": "Mastery/progress fills via transform scaleX from the left origin." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one amber fill per view; 48px tall, sentence-case medium label.",
+      "html": "<button class=\"ds-btn-primary\">Create account</button>",
+      "css": ".ds-btn-primary { background: #b45309; color: #ffffff; border: none; border-radius: 8px; padding: 0 24px; height: 48px; font: 500 14px Geist, sans-serif; cursor: pointer; transition: background-color 150ms, transform 150ms; } .ds-btn-primary:hover { background: rgba(180,83,9,0.9); } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid rgba(180,83,9,0.35); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.5; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Card surface with hairline border; the single secondary action beside a primary.",
+      "html": "<button class=\"ds-btn-secondary\">Sign in</button>",
+      "css": ".ds-btn-secondary { background: #fdfbf7; color: #1f1b16; border: 1px solid rgba(31,27,22,0.16); border-radius: 8px; padding: 0 24px; height: 48px; font: 500 14px Geist, sans-serif; cursor: pointer; transition: background-color 150ms, transform 150ms; } .ds-btn-secondary:hover { background: #efe9df; } .ds-btn-secondary:active { transform: scale(0.98); } .ds-btn-secondary:focus-visible { outline: 2px solid rgba(180,83,9,0.35); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Raised fill with strong hairline; amber-deep border and soft ring on focus.",
+      "html": "<input class=\"ds-input\" type=\"email\" placeholder=\"ada@example.com\" />",
+      "css": ".ds-input { background: #efe9df; color: #1f1b16; border: 1px solid rgba(31,27,22,0.16); border-radius: 8px; padding: 12px 16px; font: 400 16px Geist, sans-serif; outline: none; transition: border-color 150ms, box-shadow 150ms; } .ds-input::placeholder { color: #6d6353; } .ds-input:hover { border-color: rgba(31,27,22,0.16); } .ds-input:focus { border-color: #92400e; box-shadow: 0 0 0 2px rgba(146,64,14,0.2); }"
+    },
+    {
+      "name": "Stat Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Number-first card: label, tabular figure, one quiet subline.",
+      "html": "<div class=\"ds-stat-card\"><p class=\"ds-stat-label\">Topics mastered</p><p class=\"ds-stat-value\">12</p><p class=\"ds-stat-sub\">Across 4 subjects</p></div>",
+      "css": ".ds-stat-card { background: #fdfbf7; border: 1px solid rgba(31,27,22,0.08); border-radius: 16px; padding: 24px; } .ds-stat-label { margin: 0; font: 500 12px Geist, sans-serif; color: #6d6353; } .ds-stat-value { margin: 4px 0 0; font: 500 30px Geist, sans-serif; color: #1f1b16; font-variant-numeric: tabular-nums; } .ds-stat-sub { margin: 4px 0 0; font: 400 12px Geist, sans-serif; color: #6d6353; }"
+    },
+    {
+      "name": "Active Nav Item",
+      "kind": "nav",
+      "refersTo": "button-secondary",
+      "description": "Full accent tint: accent-soft fill, accent text, inset accent ring.",
+      "html": "<button class=\"ds-nav-active\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M4 6h16M4 12h16M4 18h10\" stroke-linecap=\"round\"/></svg>Chat</button>",
+      "css": ".ds-nav-active { display: flex; align-items: center; gap: 12px; width: 100%; background: #efe9df; color: #1f1b16; border: none; border-radius: 8px; padding: 10px 16px; font: 500 14px Geist, sans-serif; box-shadow: inset 0 0 0 1px rgba(146,64,14,0.3); background: rgba(180,83,9,0.1); color: #92400e; cursor: pointer; transition: background-color 150ms; } .ds-nav-active:hover { background: #e6ddcd; } .ds-nav-active:focus-visible { outline: 2px solid rgba(146,64,14,0.35); outline-offset: 2px; }"
+    },
+    {
+      "name": "Attachment Chip",
+      "kind": "chip",
+      "refersTo": "card",
+      "description": "Uploaded file row: raised icon tile, truncated name, positive status dot.",
+      "html": "<div class=\"ds-chip\"><span class=\"ds-chip-icon\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z\" stroke-linejoin=\"round\"/><path d=\"M14 2v6h6\" stroke-linejoin=\"round\"/></svg></span><span class=\"ds-chip-name\">Cellular respiration.pdf</span><span class=\"ds-chip-status\"><span class=\"ds-chip-dot\"></span>Ready</span></div>",
+      "css": ".ds-chip { display: flex; align-items: center; gap: 12px; background: #efe9df; border: 1px solid rgba(31,27,22,0.08); border-radius: 12px; padding: 10px 16px; font: 400 14px Geist, sans-serif; color: #1f1b16; } .ds-chip-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: #e6ddcd; color: #5e554a; } .ds-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-chip-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #6d6353; } .ds-chip-dot { width: 6px; height: 6px; border-radius: 9999px; background: #16a34a; }"
+    },
+    {
+      "name": "Product Preview",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Signature coded dashboard window: attachment, question, highlighted answer, mastery bar.",
+      "html": "<div class=\"ds-preview\"><div class=\"ds-preview-bar\"><span>Dashboard</span></div><div class=\"ds-preview-body\"><p class=\"ds-preview-q\">What does the electron transport chain do?</p><p class=\"ds-preview-a\">It moves electrons to oxygen, <mark>pumping protons</mark> across the membrane.</p><div class=\"ds-preview-track\"><span class=\"ds-preview-fill\"></span></div></div></div>",
+      "css": ".ds-preview { background: #fdfbf7; border: 1px solid rgba(31,27,22,0.16); border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.06); overflow: hidden; font: 400 14px Geist, sans-serif; } .ds-preview-bar { padding: 12px 20px; border-bottom: 1px solid rgba(31,27,22,0.08); color: #5e554a; font-size: 12px; } .ds-preview-body { padding: 24px; } .ds-preview-q { margin: 0 0 16px auto; width: fit-content; max-width: 85%; background: #b45309; color: #ffffff; border-radius: 12px 12px 4px 12px; padding: 12px 16px; } .ds-preview-a { margin: 0; color: #5e554a; line-height: 1.625; } .ds-preview-a mark { background: transparent; color: #1f1b16; box-shadow: inset 0 -5px 0 0 #e9a33b; } .ds-preview-track { margin-top: 20px; height: 8px; border-radius: 4px; background: #efe9df; overflow: hidden; } .ds-preview-fill { display: block; height: 100%; width: 84%; background: #e9a33b; border-radius: 4px; transform-origin: left; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Margin Notebook",
+    "overview": "AIssistant looks like a well-kept notebook on a study desk: warm paper surfaces, graphite ink text, and one amber highlighter that marks what matters. The chrome stays quiet — navigation, buttons, and labels sit in tinted neutrals — while the richness lives in the content: an answer with the key phrase highlighted, a quiz score, a mastery bar.\n\nThe system is light-first (warm paper) with a full dark theme (warm graphite, #161513 page / #1c1a18 card / #efe9de ink) driven by the same semantic tokens. Nothing glows, nothing is frosted glass, and no surface carries a hue gradient. Every screen should feel like it could only belong to a student studying from their own files.",
+    "keyCharacteristics": [
+      "Warm paper/ink neutrals; surfaces never read as a color of their own",
+      "One amber accent reserved for the primary action, the active section, and the one key figure",
+      "The highlighter stroke is the signature detail, used sparingly and consistently",
+      "Serif display type for headlines only; Geist for all interface text; Geist Mono for meta figures",
+      "Flat tonal depth: surface steps and hairlines, shadows rare"
+    ],
+    "rules": [
+      { "name": "The One Accent Rule", "section": "colors", "body": "Amber marks the primary action, the selection, and one key figure per screen. If everything is amber, nothing is." },
+      { "name": "The Highlighter Rule", "section": "colors", "body": "The amber stroke appears only in content — under one highlighted phrase or hero word, swept in like a marker. One stroke per view, never decoration, and never as a side-bar on a rounded box." },
+      { "name": "The Serif Rule", "section": "typography", "body": "Newsreader appears at display sizes only — never labels, buttons, body text, or data." },
+      { "name": "The Flat Tonal Rule", "section": "elevation", "body": "Depth comes from surface steps and hairlines. A shadow that appears on flat content is decoration and should be removed." }
+    ],
+    "dos": [
+      "Do build every surface from the paper/ink token ramp, light or dark, and keep backgrounds near-neutral.",
+      "Do reserve Highlighter Amber for the primary action, active section, and one key figure.",
+      "Do use the highlighter stroke exactly once per view, in content: one highlighted phrase or word.",
+      "Do set headlines in Newsreader and everything else in Geist; figures in tabular Geist Mono where they align.",
+      "Do write labels and buttons sentence case, without trailing periods or exclamation marks.",
+      "Do animate transform and opacity only, 150–600ms on one ease-out curve, and honor `prefers-reduced-motion`."
+    ],
+    "donts": [
+      "Don't use hue gradients, gradient text, colored glows/shadows, blurred blobs, or frosted glass anywhere.",
+      "Don't use emoji as icons, sparkle motifs for AI, or icons in multiple sizes/colors.",
+      "Don't set labels in uppercase with wide tracking, or body text below 12px.",
+      "Don't use weight above 600 for hierarchy — size and color roles carry it.",
+      "Don't add pills for counts, plans, or status; use quiet mono text or a status dot.",
+      "Don't invent testimonials, numbers, or claims on marketing surfaces."
+    ]
+  }
+}

@@ -40,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# impeccable runtime artifacts (config/design.json/critique ignore rules stay tracked)
+.impeccable/review/
+.impeccable/critique/*.md
+!.impeccable/critique/ignore.md
+.impeccable/config.local.json
