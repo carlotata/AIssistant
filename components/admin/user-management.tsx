@@ -93,7 +93,7 @@ export function UserManagement() {
    if (isLoading)
       return (
          <div className="flex h-64 items-center justify-center">
-            <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-indigo-600"></div>
+            <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-accent"></div>
          </div>
       );
 
@@ -115,19 +115,19 @@ export function UserManagement() {
          {/* Simple Search and Action Bar */}
          <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-               <svg className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+               <svg className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                </svg>
                <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search name or email..."
-                  className="w-full rounded-lg bg-slate-900 px-10 py-2 text-sm text-white border border-white/10 outline-none focus:border-indigo-500 transition-all"
+                  placeholder="Search by name or email"
+                  className="w-full rounded-lg bg-surface px-10 py-2 text-sm text-ink border border-line outline-none focus:border-accent transition-colors"
                />
             </div>
             <button
                onClick={() => setShowCreateModal(true)}
-               className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors whitespace-nowrap">
+               className="inline-flex items-center justify-center gap-2 rounded-lg bg-accentfill px-4 py-2 text-sm font-medium text-onaccent hover:bg-accentfill transition-colors whitespace-nowrap">
                <PlusIcon className="h-4 w-4" />
                Add Admin
             </button>
@@ -144,23 +144,23 @@ export function UserManagement() {
                   return (
                      <div
                         key={user.id}
-                        className="rounded-xl border border-white/5 bg-slate-900/50 p-4 transition-colors hover:bg-slate-900">
+                        className="rounded-xl border border-line bg-surface/50 p-4 transition-colors hover:bg-surface">
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                            {/* User Info */}
                            <div className="flex min-w-0 flex-1 items-center gap-3">
-                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-sm font-bold text-slate-300">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-raised text-sm font-medium text-ink2">
                                  {user.name[0].toUpperCase()}
                               </div>
                               <div className="min-w-0">
                                  <div className="flex items-center gap-2">
-                                    <h3 className="truncate text-sm font-bold text-white">
+                                    <h3 className="truncate text-sm font-medium text-ink">
                                        {user.name}
                                     </h3>
                                     {isSelf && (
-                                       <span className="text-[10px] text-indigo-400 font-bold uppercase">You</span>
+                                       <span className="text-xs text-accent font-medium">You</span>
                                     )}
                                  </div>
-                                 <p className="truncate text-xs text-slate-500">{user.email}</p>
+                                 <p className="truncate text-xs text-muted">{user.email}</p>
                               </div>
                            </div>
 
@@ -175,7 +175,7 @@ export function UserManagement() {
                                     })
                                  }
                                  disabled={isSelf}
-                                 className="rounded-lg border border-white/10 bg-slate-950 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-300 outline-none hover:border-white/20 transition-all disabled:opacity-50">
+                                 className="rounded-lg border border-line bg-bg px-3 py-1.5 text-xs font-medium text-ink2 outline-none hover:border-line transition-colors disabled:opacity-50">
                                  <option value="STUDENT">Student</option>
                                  <option value="ADMIN">Admin</option>
                               </select>
@@ -183,10 +183,10 @@ export function UserManagement() {
                               <div className="flex items-center gap-1 sm:gap-2">
                                  <button
                                     onClick={() => setViewingLogs(user)}
-                                    className="inline-flex items-center gap-2 rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white transition-all sm:px-3 sm:py-1.5"
+                                    className="inline-flex items-center gap-2 rounded-lg p-2 text-ink2 hover:bg-raised hover:text-ink transition-colors sm:px-3 sm:py-1.5"
                                     title="Logs">
                                     <LogsIcon className="h-4 w-4" />
-                                    <span className="hidden md:inline text-[10px] font-bold uppercase tracking-wider">Logs</span>
+                                    <span className="hidden md:inline text-xs font-medium">Logs</span>
                                  </button>
 
                                  <button
@@ -195,19 +195,19 @@ export function UserManagement() {
                                        setEditingUser(user);
                                        editForm.reset(user);
                                     }}
-                                    className="inline-flex items-center gap-2 rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white transition-all disabled:opacity-20 disabled:hover:bg-transparent sm:px-3 sm:py-1.5"
+                                    className="inline-flex items-center gap-2 rounded-lg p-2 text-ink2 hover:bg-raised hover:text-ink transition-colors disabled:opacity-20 disabled:hover:bg-transparent sm:px-3 sm:py-1.5"
                                     title="Edit">
                                     <EditIcon className="h-4 w-4" />
-                                    <span className="hidden md:inline text-[10px] font-bold uppercase tracking-wider">Edit</span>
+                                    <span className="hidden md:inline text-xs font-medium">Edit</span>
                                  </button>
 
                                  <button
                                     disabled={disableActions}
                                     onClick={() => setDeletingUser(user)}
-                                    className="inline-flex items-center gap-2 rounded-lg p-2 text-red-400 hover:bg-red-400/10 transition-all disabled:opacity-20 disabled:hover:bg-transparent sm:px-3 sm:py-1.5"
+                                    className="inline-flex items-center gap-2 rounded-lg p-2 text-neg hover:bg-neg/10 transition-colors disabled:opacity-20 disabled:hover:bg-transparent sm:px-3 sm:py-1.5"
                                     title="Delete">
                                     <TrashIcon className="h-4 w-4" />
-                                    <span className="hidden md:inline text-[10px] font-bold uppercase tracking-wider">Delete</span>
+                                    <span className="hidden md:inline text-xs font-medium">Delete</span>
                                  </button>
                               </div>
                            </div>
@@ -216,43 +216,43 @@ export function UserManagement() {
                   );
                })
             ) : (
-               <div className="py-12 text-center text-slate-500 text-sm">No users found matching your search.</div>
+               <div className="py-12 text-center text-muted text-sm">No users found matching your search.</div>
             )}
          </div>
 
          {/* Modals */}
          {(showCreateModal || editingUser || viewingLogs || deletingUser) && (
-            <div className="fixed inset-0 z-100 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-               <div className="w-full max-w-md overflow-hidden rounded-xl border border-white/10 bg-slate-900 shadow-xl">
+            <div className="fixed inset-0 z-100 flex items-center justify-center bg-bg/80 backdrop-blur-sm p-4">
+               <div className="w-full max-w-md overflow-hidden rounded-xl border border-line bg-surface">
                   {viewingLogs ? (
                      <div className="flex flex-col max-h-[85vh]">
-                        <div className="border-b border-white/5 p-4">
-                           <h3 className="text-sm font-bold text-white">Activity Audit: {viewingLogs.name}</h3>
+                        <div className="border-b border-line p-4">
+                           <h3 className="text-sm font-medium text-ink">Activity Audit: {viewingLogs.name}</h3>
                         </div>
                         <div className="flex-1 overflow-y-auto overflow-x-hidden p-4">
                            <LogView userId={viewingLogs.id} />
                         </div>
-                        <div className="p-4 border-t border-white/5">
+                        <div className="p-4 border-t border-line">
                            <button
                               onClick={() => setViewingLogs(null)}
-                              className="w-full rounded-lg bg-slate-800 py-2 text-xs font-bold text-white hover:bg-slate-700 transition-colors">
+                              className="w-full rounded-lg bg-raised py-2 text-xs font-medium text-ink hover:bg-press transition-colors">
                               Close
                            </button>
                         </div>
                      </div>
                   ) : deletingUser ? (
                      <div className="p-6 space-y-4 text-center">
-                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-400/10 text-red-400">
+                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-neg/10 text-neg">
                            <TrashIcon className="h-6 w-6" />
                         </div>
                         <div>
-                           <h3 className="text-lg font-bold text-white">Delete User?</h3>
-                           <p className="mt-1 text-sm text-slate-400">This will permanently remove {deletingUser.name}.</p>
+                           <h3 className="text-lg font-medium text-ink">Delete User?</h3>
+                           <p className="mt-1 text-sm text-ink2">This will permanently remove {deletingUser.name}.</p>
                         </div>
                         <div className="flex gap-2 pt-2">
                            <button
                               onClick={() => setDeletingUser(null)}
-                              className="flex-1 rounded-lg border border-white/10 py-2 text-sm font-semibold text-slate-300 hover:bg-white/5 transition-colors">
+                              className="flex-1 rounded-lg border border-line py-2 text-sm font-medium text-ink2 hover:bg-raised transition-colors">
                               Cancel
                            </button>
                            <button
@@ -260,7 +260,7 @@ export function UserManagement() {
                                  deleteMutation.mutate(deletingUser.id);
                                  setDeletingUser(null);
                               }}
-                              className="flex-1 rounded-lg bg-red-600 py-2 text-sm font-semibold text-white hover:bg-red-500 transition-colors">
+                              className="flex-1 rounded-lg bg-neg py-2 text-sm font-medium text-onaccent hover:bg-neg transition-colors">
                               Delete
                            </button>
                         </div>
@@ -273,25 +273,25 @@ export function UserManagement() {
                               : editForm.handleSubmit((data) => updateMutation.mutate({ id: editingUser!.id, data }))
                         }
                         className="p-6 space-y-4">
-                        <h3 className="text-lg font-bold text-white">
+                        <h3 className="text-lg font-medium text-ink">
                            {showCreateModal ? "New Admin" : "Edit User"}
                         </h3>
                         <div className="space-y-3">
                            <input
                               {...(showCreateModal ? createForm.register("name") : editForm.register("name"))}
-                              className="w-full rounded-lg border border-white/10 bg-slate-950 p-2.5 text-sm text-white placeholder-slate-600 outline-none focus:border-indigo-500"
+                              className="w-full rounded-lg border border-line bg-bg p-2.5 text-sm text-ink placeholder:text-muted outline-none focus:border-accent"
                               placeholder="Full Name"
                            />
                            <input
                               {...(showCreateModal ? createForm.register("email") : editForm.register("email"))}
-                              className="w-full rounded-lg border border-white/10 bg-slate-950 p-2.5 text-sm text-white placeholder-slate-600 outline-none focus:border-indigo-500"
+                              className="w-full rounded-lg border border-line bg-bg p-2.5 text-sm text-ink placeholder:text-muted outline-none focus:border-accent"
                               placeholder="Email Address"
                            />
                            {showCreateModal && (
                               <input
                                  type="password"
                                  {...createForm.register("password")}
-                                 className="w-full rounded-lg border border-white/10 bg-slate-950 p-2.5 text-sm text-white placeholder-slate-600 outline-none focus:border-indigo-500"
+                                 className="w-full rounded-lg border border-line bg-bg p-2.5 text-sm text-ink placeholder:text-muted outline-none focus:border-accent"
                                  placeholder="Password"
                               />
                            )}
@@ -303,12 +303,12 @@ export function UserManagement() {
                                  setShowCreateModal(false);
                                  setEditingUser(null);
                               }}
-                              className="flex-1 rounded-lg border border-white/10 py-2 text-sm font-semibold text-slate-300 hover:bg-white/5 transition-colors">
+                              className="flex-1 rounded-lg border border-line py-2 text-sm font-medium text-ink2 hover:bg-raised transition-colors">
                               Cancel
                            </button>
                            <button
                               type="submit"
-                              className="flex-1 rounded-lg bg-indigo-600 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors">
+                              className="flex-1 rounded-lg bg-accentfill py-2 text-sm font-medium text-onaccent hover:bg-accentfill transition-colors">
                               Save
                            </button>
                         </div>

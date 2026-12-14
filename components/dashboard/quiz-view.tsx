@@ -190,7 +190,7 @@ export function QuizView({
          setActiveQuiz(data.quiz);
          setLoading(false);
          setIsProcessing(false);
-         setToast("Quiz reset!");
+         setToast("Quiz reset");
          router.push(`${pathname}?view=quiz&quizId=${data.quiz.id}`);
       } catch (error) {
          setIsProcessing(false);
@@ -243,7 +243,7 @@ export function QuizView({
       }
    };
 
-   if (loading) return <div className="text-slate-400 p-8">Loading...</div>;
+   if (loading) return <div className="text-ink2 p-8">Loading</div>;
 
    if (!activeQuiz) {
       const pending = quizzes.filter((q) => q.state !== "COMPLETED");
@@ -255,24 +255,24 @@ export function QuizView({
                {toast && (
                    <Toast message={toast} onClose={() => setToast(null)} />
                )}
-               <h1 className="text-xl sm:text-2xl font-bold text-foreground mb-4 sm:mb-6">
+               <h1 className="text-xl sm:text-2xl font-medium text-foreground mb-4 sm:mb-6">
                   Create New Quiz
                </h1>
-               <div className="p-4 sm:p-8 rounded-2xl bg-slate-800/80 border border-indigo-500/20 shadow-lg backdrop-blur-sm space-y-5 sm:space-y-6">
+               <div className="p-4 sm:p-8 rounded-2xl bg-surface border border-line space-y-5 sm:space-y-6">
                   <div className="relative flex gap-2">
                      <input
                         value={topic}
                         onChange={(e) => setTopic(e.target.value)}
-                        placeholder="Topic..."
-                        className="flex-1 bg-slate-900 p-3 sm:p-4 rounded-lg text-foreground border border-slate-700 focus:border-indigo-500 outline-none transition-all text-sm sm:text-base"
+                        placeholder="Topic"
+                        className="flex-1 bg-surface p-3 sm:p-4 rounded-lg text-foreground border border-line2 focus:border-accent outline-none transition-colors text-sm sm:text-base"
                      />
                      <button
                         onClick={randomizeTopic}
                         disabled={isRandomizing}
-                        className="px-3 sm:px-4 rounded-lg bg-slate-700/50 text-indigo-400 hover:bg-slate-700 hover:text-indigo-300 transition-all border border-slate-700 hover:border-indigo-500/50 cursor-pointer disabled:opacity-50 disabled:cursor-wait"
+                        className="px-3 sm:px-4 rounded-lg bg-press/50 text-accent hover:bg-press hover:text-accent transition-colors border border-line2 hover:border-accent cursor-pointer disabled:opacity-50 disabled:cursor-wait"
                         title="Randomize Topic">
                         {isRandomizing ? (
-                           <div className="w-5 h-5 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
+                           <div className="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
                         ) : (
                            <svg
                               className="w-5 h-5"
@@ -293,10 +293,10 @@ export function QuizView({
                   {/* Questions Slider */}
                   <div className="space-y-2">
                      <div className="flex items-center justify-between">
-                        <label className="block text-slate-400 font-bold text-[10px] sm:text-xs uppercase">
+                        <label className="block text-ink2 font-medium text-xs sm:text-xs">
                            Questions
                         </label>
-                        <span className="text-indigo-400 font-bold text-xs">
+                        <span className="text-accent font-medium text-xs">
                            {questionCount}
                         </span>
                      </div>
@@ -308,13 +308,13 @@ export function QuizView({
                         onChange={(e) =>
                            setQuestionCount(parseInt(e.target.value))
                         }
-                        className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500 hover:accent-indigo-400 transition-all block"
+                        className="w-full h-1.5 bg-press rounded-lg appearance-none cursor-pointer accent-accent hover:accent-accent transition-colors block"
                      />
                   </div>
 
                   {/* Difficulty Checklist */}
                   <div className="space-y-2">
-                     <span className="text-slate-400 font-bold text-[10px] sm:text-xs uppercase tracking-wider">
+                     <span className="text-ink2 font-medium text-xs sm:text-xs">
                         Difficulty
                      </span>
                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -329,22 +329,22 @@ export function QuizView({
                            const colorStyles = {
                               easy:
                                  difficulty === d
-                                    ? "bg-emerald-600 border-emerald-500 text-white"
-                                    : "bg-slate-700 border-slate-600 text-slate-400 hover:border-emerald-500/50",
+                                    ? "bg-pos border-pos text-onaccent"
+                                    : "bg-press border-line2 text-ink2 hover:border-pos/50",
                               medium:
                                  difficulty === d
-                                    ? "bg-amber-600 border-amber-500 text-white"
-                                    : "bg-slate-700 border-slate-600 text-slate-400 hover:border-amber-500/50",
+                                    ? "bg-accentsoft border-accent text-accent"
+                                    : "bg-press border-line2 text-ink2 hover:border-highlight",
                               hard:
                                  difficulty === d
-                                    ? "bg-rose-600 border-rose-500 text-white"
-                                    : "bg-slate-700 border-slate-600 text-slate-400 hover:border-rose-500/50",
+                                    ? "bg-neg border-neg text-onaccent"
+                                    : "bg-press border-line2 text-ink2 hover:border-neg/50",
                            };
                            return (
                               <button
                                  key={d}
                                  onClick={() => setDifficulty(d)}
-                                 className={`px-3 py-2.5 rounded-lg text-xs font-bold uppercase transition-all border ${colorStyles[d]} cursor-pointer`}>
+                                 className={`px-3 py-2.5 rounded-lg text-xs font-medium transition-colors border ${colorStyles[d]} cursor-pointer`}>
                                  {d}
                               </button>
                            );
@@ -352,12 +352,12 @@ export function QuizView({
                      </div>
                   </div>
 
-                  <div className="border-t border-slate-700/50 pt-4">
+                  <div className="border-t border-line2 pt-4">
                      <div className="flex flex-col gap-3">
                         <button
                            onClick={createQuiz}
                            disabled={isProcessing}
-                           className="w-full p-3.5 sm:p-4 rounded-lg bg-indigo-600 text-white font-bold hover:bg-indigo-500 cursor-pointer text-sm sm:text-base">
+                           className="w-full p-3.5 sm:p-4 rounded-lg bg-accentfill text-onaccent font-medium hover:bg-accentfill cursor-pointer text-sm sm:text-base">
                            Create Quiz
                         </button>
                         <button
@@ -366,7 +366,7 @@ export function QuizView({
                               router.replace(`${pathname}?view=quiz`);
                            }}
                            disabled={isProcessing}
-                           className="w-full p-3.5 sm:p-4 rounded-lg bg-slate-700 text-slate-300 font-bold hover:bg-slate-600 cursor-pointer text-sm sm:text-base">
+                           className="w-full p-3.5 sm:p-4 rounded-lg bg-press text-ink2 font-medium hover:bg-press cursor-pointer text-sm sm:text-base">
                            Cancel
                         </button>
                      </div>
@@ -380,26 +380,26 @@ export function QuizView({
          <div className="max-w-2xl mx-auto py-4 sm:py-8 space-y-8">
             <button
                onClick={() => setShowCreateForm(true)}
-               className="w-full p-6 rounded-xl bg-indigo-600 text-white font-bold text-lg hover:bg-indigo-500 transition-all shadow-lg cursor-pointer">
+               className="w-full p-6 rounded-xl bg-accentfill text-onaccent font-medium text-lg hover:bg-accentfill transition-colors shadow-lg cursor-pointer">
                Create New Quiz +
             </button>
             <div>
-               <h1 className="text-lg font-bold text-foreground mb-4">
+               <h1 className="text-lg font-medium text-foreground mb-4">
                   Pending Quizzes
                </h1>
                <div className="space-y-3">
                   {pending.length === 0 && (
-                     <p className="text-slate-500 text-sm">
+                     <p className="text-muted text-sm">
                         No pending quizzes.
                      </p>
                   )}
                   {pending.map((q) => (
                      <div
                         key={q.id}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-foreground gap-4">
+                        className="flex flex-col sm:flex-row sm:items-center justify-between p-5 rounded-xl bg-surface dark:bg-surface border border-line2 dark:border-line2 text-foreground gap-4">
                         <span className="font-medium truncate">
                            {q.quizTopic}{" "}
-                           <span className="text-xs text-slate-500">
+                           <span className="text-xs text-muted">
                               ({q.difficulty})
                            </span>
                         </span>
@@ -407,13 +407,13 @@ export function QuizView({
                            <button
                               onClick={() => loadQuiz(q.id)}
                               disabled={isProcessing}
-                              className="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-500 cursor-pointer">
+                              className="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-accentfill text-onaccent text-sm font-medium hover:bg-accentfill cursor-pointer">
                               Take Now
                            </button>
                            <button
                               onClick={() => deleteQuiz(q.id)}
                               disabled={isProcessing}
-                              className="px-4 py-2 rounded-lg bg-red-100 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm font-bold hover:bg-red-200 dark:hover:bg-red-900/30 cursor-pointer">
+                              className="px-4 py-2 rounded-lg bg-neg/10 text-neg dark:text-neg text-sm font-medium hover:bg-neg/20 cursor-pointer">
                               Delete
                            </button>
                         </div>
@@ -423,22 +423,22 @@ export function QuizView({
             </div>
             <div>
                <div className="flex flex-col gap-3 mb-4">
-                  <h1 className="text-lg font-bold text-foreground">
+                  <h1 className="text-lg font-medium text-foreground">
                      Completed Quizzes
                   </h1>
                   <div className="flex flex-col sm:flex-row gap-3 w-full">
                      <input
-                        placeholder="Filter topics..."
+                        placeholder="Filter topics"
                         value={topicFilter}
                         onChange={(e) => setTopicFilter(e.target.value)}
-                        className="flex-1 w-full bg-slate-100 dark:bg-slate-800 px-4 py-2.5 rounded-lg text-sm text-foreground border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all"
+                        className="flex-1 w-full bg-raised dark:bg-raised px-4 py-2.5 rounded-lg text-sm text-foreground border border-line2 dark:border-line2 focus:ring-2 focus:ring-accent/20 outline-none transition-colors"
                      />
                      {/* Custom dropdown — avoids native select overlapping cards on mobile */}
                      <div className="relative w-full sm:w-40">
                         <button
                            type="button"
                            onClick={() => setDifficultyDropdownOpen((o) => !o)}
-                           className="w-full flex items-center justify-between bg-slate-100 dark:bg-slate-800 px-4 py-2.5 rounded-lg text-sm text-foreground border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all cursor-pointer">
+                           className="w-full flex items-center justify-between bg-raised dark:bg-raised px-4 py-2.5 rounded-lg text-sm text-foreground border border-line2 dark:border-line2 focus:ring-2 focus:ring-accent/20 outline-none transition-colors cursor-pointer">
                            <span>
                               {difficultyFilter === "all"
                                  ? "All Difficulty"
@@ -446,7 +446,7 @@ export function QuizView({
                                    difficultyFilter.slice(1)}
                            </span>
                            <svg
-                              className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${difficultyDropdownOpen ? "rotate-180" : ""}`}
+                              className={`h-4 w-4 text-ink2 transition-transform duration-200 ${difficultyDropdownOpen ? "rotate-180" : ""}`}
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24">
@@ -467,7 +467,7 @@ export function QuizView({
                                     setDifficultyDropdownOpen(false)
                                  }
                               />
-                              <div className="absolute left-0 right-0 top-full mt-1 z-20 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg overflow-hidden">
+                              <div className="absolute left-0 right-0 top-full mt-1 z-20 bg-surface dark:bg-raised border border-line2 dark:border-line2 rounded-lg shadow-lg overflow-hidden">
                                  {(
                                     ["all", "easy", "medium", "hard"] as const
                                  ).map((opt) => (
@@ -482,8 +482,8 @@ export function QuizView({
                                                         ${
                                                            difficultyFilter ===
                                                            opt
-                                                              ? "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-semibold"
-                                                              : "text-foreground hover:bg-slate-50 dark:hover:bg-slate-700/50"
+                                                              ? "bg-accentsoft text-accent dark:text-accent font-medium"
+                                                              : "text-foreground hover:bg-raised dark:hover:bg-press/50"
                                                         }`}>
                                        {opt === "all"
                                           ? "All Difficulty"
@@ -509,7 +509,7 @@ export function QuizView({
                            difficultyFilter === "all" ||
                            q.difficulty === difficultyFilter,
                      ).length === 0 && (
-                     <p className="text-slate-500 text-sm italic">
+                     <p className="text-muted text-sm ">
                         No matching completed quizzes found.
                      </p>
                   )}
@@ -527,14 +527,14 @@ export function QuizView({
                      .map((q) => (
                         <div
                            key={q.id}
-                           className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between group transition-shadow hover:shadow-sm gap-4">
+                           className="bg-surface dark:bg-surface border border-line2 dark:border-line2 rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between group transition-shadow hover:shadow-sm gap-4">
                            <div className="space-y-1 flex-1 min-w-0">
-                              <p className="font-semibold text-foreground truncate">
+                              <p className="font-medium text-foreground truncate">
                                  {q.quizTopic}
                               </p>
-                              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+                              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
                                  <span
-                                    className={`capitalize ${q.difficulty === "easy" ? "text-emerald-500" : q.difficulty === "medium" ? "text-amber-500" : "text-rose-500"}`}>
+                                    className={`capitalize ${q.difficulty === "easy" ? "text-pos" : q.difficulty === "medium" ? "text-accent" : "text-neg"}`}>
                                     {q.difficulty}
                                  </span>
                                  <span>
@@ -542,8 +542,8 @@ export function QuizView({
                                     <strong
                                        className={
                                           Number(q.score) >= 70
-                                             ? "text-emerald-600 dark:text-emerald-400"
-                                             : "text-amber-600 dark:text-amber-400"
+                                             ? "text-pos dark:text-pos"
+                                             : "text-accent dark:text-accent"
                                        }>
                                        {q.score}%
                                     </strong>
@@ -558,19 +558,19 @@ export function QuizView({
                               <button
                                  onClick={() => loadQuiz(q.id)}
                                  disabled={isProcessing}
-                                 className="flex-1 md:flex-initial px-4 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 text-sm font-bold hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors cursor-pointer">
+                                 className="flex-1 md:flex-initial px-4 py-2 rounded-lg bg-pos/10 text-pos dark:text-pos text-sm font-medium hover:bg-pos/20 transition-colors cursor-pointer">
                                  Review
                               </button>
                               <button
                                  onClick={() => retakeQuiz(q.id)}
                                  disabled={isProcessing}
-                                 className="flex-1 md:flex-initial px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-foreground text-sm font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+                                 className="flex-1 md:flex-initial px-4 py-2 rounded-lg bg-raised dark:bg-raised text-foreground text-sm font-medium hover:bg-raised dark:hover:bg-press transition-colors cursor-pointer">
                                  Retake
                               </button>
                               <button
                                  onClick={() => deleteQuiz(q.id)}
                                  disabled={isProcessing}
-                                 className="p-2 rounded-lg bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm font-bold hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors cursor-pointer">
+                                 className="p-2 rounded-lg bg-neg/10 text-neg dark:text-neg text-sm font-medium hover:bg-neg/20 transition-colors cursor-pointer">
                                  <svg
                                     className="h-4 w-4"
                                     fill="none"
@@ -614,14 +614,14 @@ export function QuizView({
             <button
                onClick={handleBack}
                disabled={isProcessing}
-               className="text-slate-500 hover:text-foreground cursor-pointer shrink-0">
+               className="text-muted hover:text-foreground cursor-pointer shrink-0">
                ← Back
             </button>
-            <h1 className="text-lg sm:text-xl font-bold text-foreground truncate">
+            <h1 className="text-lg sm:text-xl font-medium text-foreground truncate">
                {quizToDisplay.quizTopic}
             </h1>
             {submissionResult && (
-               <span className="ml-auto text-base sm:text-lg font-bold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">
+               <span className="ml-auto text-base sm:text-lg font-medium text-accent dark:text-accent whitespace-nowrap">
                   {submissionResult.score}%
                </span>
             )}
@@ -629,7 +629,7 @@ export function QuizView({
 
          {/* Question Navigation Dots */}
          <div className="mb-8 space-y-3 sm:space-y-4">
-            <div className="flex justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">
+            <div className="flex justify-between text-xs font-medium text-ink2 px-1">
                <span>
                   Question {currentQuestionIdx + 1} of {totalQuestions}
                </span>
@@ -646,27 +646,27 @@ export function QuizView({
                {quizToDisplay.questions.map((q, i) => {
                   const isCurrent = currentQuestionIdx === i;
                   let stateClasses =
-                     "border-slate-600 bg-slate-800 text-slate-400";
+                     "border-line2 bg-raised text-ink2";
 
                   if (submissionResult) {
                      const isCorrect = q.options.find(
                         (o) => o.id === selectedAnswers[q.id],
                      )?.isCorrect;
                      stateClasses = isCorrect
-                        ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-400"
-                        : "border-red-500/50 bg-red-500/10 text-red-400";
+                        ? "border-pos/50 bg-pos/10 text-pos"
+                        : "border-neg/50 bg-neg/10 text-neg";
                   } else if (selectedAnswers[q.id] !== undefined) {
                      stateClasses =
-                        "border-indigo-500/30 bg-indigo-500/10 text-indigo-300";
+                        "border-accent bg-accentsoft text-accent";
                   }
 
                   return (
                      <button
                         key={q.id}
                         onClick={() => setCurrentQuestionIdx(i)}
-                        className={`h-8 w-8 sm:h-10 sm:w-10 rounded-full text-[10px] sm:text-xs font-bold transition-all duration-200 cursor-pointer border-2 ${
+                        className={`h-8 w-8 sm:h-10 sm:w-10 rounded-full text-xs sm:text-xs font-medium transition-colors duration-200 cursor-pointer border-2 ${
                            isCurrent
-                              ? "border-indigo-400 bg-indigo-500 text-white shadow-lg shadow-indigo-500/20 scale-105"
+                              ? "border-accent bg-accentfill text-onaccent shadow-lg scale-105"
                               : stateClasses
                         }`}>
                         {i + 1}
@@ -676,9 +676,9 @@ export function QuizView({
             </div>
          </div>
 
-         <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8 shadow-lg flex flex-col min-h-87.5 sm:min-h-100">
+         <div className="w-full bg-surface dark:bg-surface border border-line2 dark:border-line2 rounded-xl p-6 sm:p-8 shadow-lg flex flex-col min-h-87.5 sm:min-h-100">
             <div className="grow">
-               <h2 className="text-base sm:text-lg font-semibold text-foreground mb-6">
+               <h2 className="text-base sm:text-lg font-medium text-foreground mb-6">
                   {currentQuestionIdx + 1}. {question.questionText}
                </h2>
 
@@ -689,24 +689,24 @@ export function QuizView({
                      const isCorrect = option.isCorrect;
 
                      let baseClasses =
-                        "w-full text-left px-4 sm:px-5 py-3 rounded-lg border transition-all font-medium text-sm cursor-pointer";
+                        "w-full text-left px-4 sm:px-5 py-3 rounded-lg border transition-colors font-medium text-sm cursor-pointer";
                      let stateClasses =
-                        "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-foreground hover:border-indigo-400";
+                        "bg-raised dark:bg-raised border-line2 dark:border-line2 text-foreground hover:border-accent";
 
                      if (submissionResult) {
                         if (isCorrect) {
                            stateClasses =
-                              "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-800 dark:text-emerald-100";
+                              "border-pos bg-pos/10 text-pos dark:text-pos";
                         } else if (isSelected && !isCorrect) {
                            stateClasses =
-                              "border-red-500 bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-100";
+                              "border-neg bg-neg/10 text-neg dark:text-neg";
                         } else {
                            stateClasses =
-                              "bg-slate-50 dark:bg-slate-900/50 border-slate-100 dark:border-slate-800 text-slate-500";
+                              "bg-raised dark:bg-surface/50 border-line2 dark:border-line2 text-muted";
                         }
                      } else if (isSelected) {
                         stateClasses =
-                           "bg-indigo-600 border-indigo-600 text-white";
+                           "bg-accentfill border-accent text-onaccent";
                      }
 
                      return (
@@ -721,10 +721,10 @@ export function QuizView({
                               {option.optionText}
                            </span>
                            {submissionResult && isCorrect && (
-                              <span className="font-bold shrink-0">✓</span>
+                              <span className="font-medium shrink-0">✓</span>
                            )}
                            {submissionResult && isSelected && !isCorrect && (
-                              <span className="font-bold shrink-0">✕</span>
+                              <span className="font-medium shrink-0">✕</span>
                            )}
                         </button>
                      );
@@ -732,11 +732,11 @@ export function QuizView({
                </div>
             </div>
 
-            <div className="mt-8 flex justify-between border-t border-slate-200 dark:border-slate-800 pt-6 sm:pt-8 gap-3 sm:gap-4">
+            <div className="mt-8 flex justify-between border-t border-line2 dark:border-line2 pt-6 sm:pt-8 gap-3 sm:gap-4">
                <button
                   disabled={currentQuestionIdx === 0 || isProcessing}
                   onClick={() => setCurrentQuestionIdx((p) => p - 1)}
-                  className="px-4 sm:px-6 py-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 disabled:opacity-50 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all font-semibold text-sm shadow-sm cursor-pointer">
+                  className="px-4 sm:px-6 py-2.5 rounded-lg bg-surface dark:bg-surface border border-line2 dark:border-line2 text-muted dark:text-ink2 disabled:opacity-50 hover:bg-raised dark:hover:bg-raised transition-colors font-medium text-sm shadow-sm cursor-pointer">
                   Previous
                </button>
                {submissionResult &&
@@ -747,7 +747,7 @@ export function QuizView({
                         router.replace(`${pathname}?view=quiz`);
                      }}
                      disabled={isProcessing}
-                     className="px-4 sm:px-6 py-2.5 rounded-lg bg-slate-800 dark:bg-slate-700 text-white font-semibold hover:bg-slate-900 dark:hover:bg-slate-600 transition-all text-sm shadow-sm cursor-pointer">
+                     className="px-4 sm:px-6 py-2.5 rounded-lg bg-raised dark:bg-press text-ink font-medium hover:bg-surface dark:hover:bg-press transition-colors text-sm shadow-sm cursor-pointer">
                      Done
                   </button>
                ) : (
@@ -765,7 +765,7 @@ export function QuizView({
                            ? submitQuiz()
                            : setCurrentQuestionIdx((p) => p + 1)
                      }
-                     className="px-4 sm:px-6 py-2.5 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition-all text-sm shadow-lg disabled:opacity-50 cursor-pointer">
+                     className="px-4 sm:px-6 py-2.5 rounded-lg bg-accentfill text-onaccent font-medium hover:bg-accentfill transition-colors text-sm shadow-lg disabled:opacity-50 cursor-pointer">
                      {currentQuestionIdx === quizToDisplay.questions.length - 1
                         ? "Submit"
                         : "Next"}

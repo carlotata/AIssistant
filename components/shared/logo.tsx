@@ -9,20 +9,26 @@ export function Logo({ className = "", size = "md" }: LogoProps) {
   const iconSizes = {
     sm: "h-5 w-5",
     md: "h-8 w-8",
-    lg: "h-12 w-12",
+    lg: "h-10 w-10",
+  };
+
+  const glyphSizes = {
+    sm: "h-3 w-3",
+    md: "h-4.5 w-4.5",
+    lg: "h-5 w-5",
   };
 
   const textSizes = {
-    sm: "text-lg",
-    md: "text-xl",
-    lg: "text-3xl",
+    sm: "text-base",
+    md: "text-lg",
+    lg: "text-2xl",
   };
 
   return (
-    <div className={`flex items-center gap-2 font-black tracking-tight ${className}`}>
-      <div className={`flex items-center justify-center rounded-xl bg-linear-to-tr from-blue-600 to-indigo-500 shadow-lg shadow-blue-500/30 ${iconSizes[size]}`}>
+    <div className={`flex items-center gap-2 font-medium tracking-tight ${className}`}>
+      <div className={`flex items-center justify-center rounded-lg bg-accentfill ${iconSizes[size]}`}>
         <svg
-          className="h-[60%] w-[60%] text-white"
+          className={`${glyphSizes[size]} text-onaccent`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -30,13 +36,13 @@ export function Logo({ className = "", size = "md" }: LogoProps) {
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth="2.5"
+            strokeWidth="1.5"
             d="M13 10V3L4 14h7v7l9-11h-7z"
           />
         </svg>
       </div>
-      <span className={`text-white ${textSizes[size]}`}>
-        AI<span className="bg-linear-to-tr from-blue-600 to-indigo-500 bg-clip-text text-transparent">ssistant</span>
+      <span className={`text-ink ${textSizes[size]}`}>
+        AI<span className="text-accent">ssistant</span>
       </span>
     </div>
   );

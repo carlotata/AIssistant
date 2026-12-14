@@ -22,7 +22,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<div>Loading</div>}>
       <StudyDashboard />
     </Suspense>
   );

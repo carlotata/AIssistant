@@ -9,12 +9,12 @@ export const DASHBOARD_TABS: DashboardTab[] = [
 
 export const DYNAMIC_TOPICS = ["Quantum Physics", "World History", "Calculus", "JavaScript Closures", "Photosynthesis", "Macroeconomics", "Renaissance Art", "Climate Change"];
 
-export function createInitialMessages(userName?: string): ChatMessage[] {
+export function createInitialMessages(_userName?: string): ChatMessage[] {
   return [
     {
       id: "init",
       role: "assistant",
-      content: `Hello${userName ? `, ${userName}` : ""}! I'm AIsisstant. How can I help you study today?`,
+      content: "Ask about a topic, or attach a file to study from.",
     },
   ];
 }

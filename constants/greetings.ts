@@ -1,49 +1,36 @@
-export const CHAT_GREETINGS = [
-    "What's on your mind today?",
-    "Ready to explore something new?",
-    "What are we curious about?",
-    "Let's make some progress.",
-    "Anything interesting to dive into?",
-    "Ready for a productive study session?",
-    "What shall we learn about today?"
+const CHAT_PROMPTS = [
+    "What are you studying?",
+    "Ask about a topic, or attach a file",
+    "What shall we learn about today?",
+    "Where shall we pick up?",
 ];
 
-export const DASHBOARD_GREETINGS = [
-    "Welcome back!",
-    "Great to see you again!",
-    "Ready to pick up where you left off?",
-    "Let's make today count!",
-    "Good to have you back."
-];
-
-export const PROGRESS_MESSAGES = {
+const PROGRESS_MESSAGES = {
     high: [
-        "You're on a roll!",
-        "Incredible momentum!",
-        "Keep up the fantastic work!"
+        "Four or more lessons this week",
+        "Momentum is building",
     ],
     low: [
-        "Let's keep the momentum going!",
-        "Every lesson brings you closer to your goal.",
-        "Ready to dive back in?"
+        "Every lesson adds up",
+        "One topic at a time",
     ],
     none: [
-        "Ready to start your first lesson?",
-        "A blank slate is a great place to begin.",
-        "Let's get started!"
-    ]
+        "Your first lesson starts the record",
+        "A blank page is a fine place to begin",
+    ],
 };
 
-export function getGreeting(userName?: string, type: 'dashboard' | 'chat' = 'dashboard') {
+export function getGreeting(_userName?: string, type: 'dashboard' | 'chat' = 'dashboard') {
     if (type === 'dashboard') {
-        const randomGreeting = DASHBOARD_GREETINGS[Math.floor(Math.random() * DASHBOARD_GREETINGS.length)];
-        return userName ? `${randomGreeting} ${userName}!` : randomGreeting;
+        // Title names the context (today's date) instead of greeting the user.
+        return new Date().toLocaleDateString(undefined, {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+        });
     }
-    
-    const randomGreeting = CHAT_GREETINGS[Math.floor(Math.random() * CHAT_GREETINGS.length)];
-    if (!userName) return randomGreeting;
-    
-    return `Hello, ${userName}! ${randomGreeting}`;
+
+    return CHAT_PROMPTS[Math.floor(Math.random() * CHAT_PROMPTS.length)];
 }
 
 export function getProgressMessage(count: number) {

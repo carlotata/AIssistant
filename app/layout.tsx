@@ -32,7 +32,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col font-sans antialiased transition-colors duration-300">
+      <body className="min-h-full flex flex-col font-sans antialiased transition-colors duration-150">
         <ThemeProvider attribute="class" defaultTheme="light">
           <AuthProvider>
             <Providers>

@@ -49,14 +49,14 @@ function Metric({ label, value, icon, onClick }: { label: string; value: string;
    return (
       <button 
         onClick={onClick}
-        className="group flex min-h-24 min-w-0 flex-col items-center justify-between gap-4 rounded-xl border border-white/5 bg-slate-900 p-6 shadow-sm transition-all duration-300 hover:border-indigo-500/50 hover:bg-slate-800 sm:flex-row sm:items-center w-full text-center sm:text-left cursor-pointer"
+        className="group flex min-h-24 min-w-0 flex-col items-center justify-between gap-4 rounded-xl border border-line bg-surface p-6 shadow-sm transition-colors duration-150 hover:bg-raised sm:flex-row sm:items-center w-full text-center sm:text-left cursor-pointer"
       >
-         <div className="grid h-14 w-14 shrink-0 place-items-center rounded-lg bg-indigo-500/10 text-indigo-400 transition-colors group-hover:bg-indigo-500 group-hover:text-white shadow-inner">
+         <div className="grid h-14 w-14 shrink-0 place-items-center rounded-lg bg-raised text-ink2 transition-colors group-hover:text-accent">
             {icon ?? <TrendUpIcon className="h-7 w-7" />}
          </div>
          <div className="min-w-0 sm:text-right">
-            <p className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-500 group-hover:text-indigo-300">{label}</p>
-            <p className="mt-1 text-3xl font-black tabular-nums text-white">{value}</p>
+            <p className="text-xs font-medium text-muted group-hover:text-accent">{label}</p>
+            <p className="mt-1 text-3xl font-medium tabular-nums text-ink">{value}</p>
          </div>
       </button>
    );
@@ -282,15 +282,15 @@ export function StudyDashboard() {
    }
 
    return (
-      <div className="flex h-screen bg-slate-950 text-white overflow-hidden w-full max-w-[100vw]">
+      <div className="flex h-screen bg-bg text-ink overflow-hidden w-full max-w-full">
          {deleteTarget && (
-             <div className="fixed inset-0 z-100 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 animate-in fade-in duration-300">
-                 <div className="w-full max-w-sm rounded-3xl border border-white/10 bg-slate-900 p-8 shadow-2xl animate-in zoom-in-95 duration-300">
-                     <h3 className="text-lg font-bold text-white mb-2">Delete {deleteTarget.type === 'conversation' ? 'Chat' : 'Quiz'}</h3>
-                     <p className="text-slate-400 text-sm mb-6">Are you sure? This action cannot be undone.</p>
+             <div className="fixed inset-0 z-100 flex items-center justify-center bg-bg/80 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+                 <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-8 shadow-2xl animate-in zoom-in-95 duration-150">
+                     <h3 className="text-lg font-medium text-ink mb-2">Delete {deleteTarget.type === 'conversation' ? 'Chat' : 'Quiz'}</h3>
+                     <p className="text-ink2 text-sm mb-6">Are you sure? This action cannot be undone.</p>
                      <div className="flex gap-3">
-                         <button onClick={() => setDeleteTarget(null)} className="flex-1 p-3 rounded-xl font-bold text-slate-400 hover:text-white cursor-pointer">Cancel</button>
-                         <button onClick={handleConfirmDelete} className="flex-1 p-3 rounded-xl font-bold bg-red-600 text-white hover:bg-red-500 cursor-pointer">Delete</button>
+                         <button onClick={() => setDeleteTarget(null)} className="flex-1 p-3 rounded-xl font-medium text-ink2 hover:text-ink cursor-pointer">Cancel</button>
+                         <button onClick={handleConfirmDelete} className="flex-1 p-3 rounded-xl font-medium bg-neg text-onaccent hover:bg-neg cursor-pointer">Delete</button>
                      </div>
                  </div>
              </div>
@@ -326,18 +326,18 @@ export function StudyDashboard() {
          />
          
          <main className="flex-1 overflow-hidden flex flex-col relative min-w-0">
-            <header className="sticky top-0 z-10 border-b border-white/5 p-4 bg-slate-950/80 backdrop-blur-sm flex items-center justify-between gap-4">
+            <header className="sticky top-0 z-10 border-b border-line p-4 bg-bg/80 backdrop-blur-sm flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                     <button 
                         onClick={() => setSidebarOpen(true)}
-                        className="p-2 -ml-2 rounded-lg hover:bg-white/5 lg:hidden text-slate-400 hover:text-white transition-colors"
+                        className="p-2 -ml-2 rounded-lg hover:bg-raised lg:hidden text-ink2 hover:text-ink transition-colors"
                         aria-label="Open sidebar"
                     >
                         <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
                     </button>
-                    <h2 className="text-xl font-bold capitalize truncate">{activeView}</h2>
+                    <h2 className="text-xl font-medium capitalize truncate">{activeView}</h2>
                 </div>
             </header>
             
@@ -346,17 +346,17 @@ export function StudyDashboard() {
                    <div className="p-4 sm:p-8 h-full overflow-y-auto">
                        <div className="flex flex-col gap-8 max-w-7xl mx-auto lg:grid lg:grid-cols-3">
                           <div className="lg:col-span-2 flex flex-col items-center sm:items-stretch space-y-6 sm:space-y-10">
-                              <div className="w-full rounded-2xl border border-white/5 bg-linear-to-b from-indigo-600/20 to-transparent p-8 sm:p-10 text-center sm:text-left">
-                                  <h1 className="text-3xl sm:text-4xl font-black text-white leading-tight">{dashboardGreeting}</h1>
-                                  <p className="text-slate-400 mt-3 text-base sm:text-lg max-w-lg mx-auto sm:mx-0">
+                              <div className="w-full rounded-2xl border border-line bg-surface p-8 sm:p-10 text-center sm:text-left">
+                                  <h1 className="text-3xl sm:text-4xl font-medium text-ink leading-tight">{dashboardGreeting}</h1>
+                                  <p className="text-ink2 mt-3 text-base sm:text-lg max-w-lg mx-auto sm:mx-0">
                                       {progressMessage} You&apos;ve completed {summary?.lessonsCompletedThisWeek ?? 0} lessons this week.
                                   </p>
-                                  <button onClick={() => router.push(`${pathname}?view=chat`)} className="mt-8 px-8 py-3.5 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-500 transition-all shadow-lg shadow-indigo-500/20 active:scale-95 cursor-pointer">
-                                      Start Study Session
+                                  <button onClick={() => router.push(`${pathname}?view=chat`)} className="mt-8 px-8 py-3.5 rounded-lg bg-accentfill text-onaccent font-medium hover:bg-accentfill/90 transition-colors active:scale-[0.98] cursor-pointer">
+                                      Start study session
                                   </button>
                               </div>
                               <div className="w-full space-y-4">
-                                  <h3 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest text-center sm:text-left">Your Study Progress</h3>
+                                  <h3 className="text-xs font-medium text-muted text-center sm:text-left">Your Study Progress</h3>
                                   <ProgressCards 
                                     progress={summary?.studyProgress ?? { id: 0, studentId: 0, completedTopics: 0, totalQuizzes: 0, averageScore: 0, updatedAt: new Date().toISOString() }} 
                                     onNavigate={(view) => router.push(`${pathname}?view=${view}`)}
@@ -416,7 +416,7 @@ export function StudyDashboard() {
                         />
                     </div>
                 ) : (
-                    <div className="flex h-full items-center justify-center text-slate-500">View Not Found</div>
+                    <div className="flex h-full items-center justify-center text-muted">View Not Found</div>
                 )}
             </div>
          </main>

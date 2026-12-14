@@ -14,8 +14,8 @@ export function Toast({ message, onClose }: ToastProps) {
     }, [onClose]);
 
     return (
-        <div className="fixed top-4 right-4 z-9999 bg-slate-900 border border-slate-700 text-white px-4 py-3 sm:px-8 sm:py-4 rounded-xl shadow-2xl transition-all duration-300 ease-out translate-x-0 opacity-100 text-sm sm:text-base font-bold flex items-center gap-3 pointer-events-none max-w-[calc(100vw-2rem)]">
-            <div className="h-2 w-2 rounded-full bg-indigo-500 animate-pulse shrink-0" />
+        <div className="fixed top-4 right-4 z-9999 bg-surface border border-line2 text-ink px-4 py-3 sm:px-8 sm:py-4 rounded-xl shadow-2xl transition-colors duration-150 ease-out translate-x-0 opacity-100 text-sm sm:text-base font-medium flex items-center gap-3 pointer-events-none max-w-[calc(100vw-2rem)]">
+            <div className="h-2 w-2 rounded-full bg-highlight shrink-0" />
             {message}
         </div>
     );

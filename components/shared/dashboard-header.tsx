@@ -5,10 +5,10 @@ import {
    ChatIcon,
    GridIcon,
    ListChecksIcon,
-   SparklesIcon,
    TrendUpIcon,
    UsersIcon,
 } from "../icons/dashboard-icons";
+import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 import type { DashboardTab } from "@/types/dashboard";
 
@@ -77,20 +77,13 @@ export function DashboardHeader({
    }
 
    return (
-      <header className="sticky top-0 z-50 border-b border-white bg-white/60 backdrop-blur-2xl dark:border-slate-800/60 dark:bg-slate-950/70">
+      <header className="sticky top-0 z-50 border-b border-line bg-surface">
          <div className="mx-auto flex h-16 w-full max-w-350 items-center justify-between px-4 sm:px-8">
             <div className="flex items-center gap-8">
-               <div className="flex items-center gap-3 transition-transform hover:scale-105">
-                  <div className="grid h-10 w-10 place-items-center rounded-xl bg-linear-to-tr from-blue-600 to-indigo-500 text-white shadow-lg shadow-blue-500/20">
-                     <SparklesIcon className="h-6 w-6 animate-pulse" />
-                  </div>
-                  <span className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
-                     AI<span className="bg-linear-to-tr from-blue-600 to-indigo-500 bg-clip-text text-transparent">ssistant</span>
-                  </span>
-               </div>
+               <Logo size="md" />
 
                <nav
-                  className="hidden items-center gap-1 rounded-xl bg-white/40 p-1 md:flex dark:bg-slate-900/50"
+                  className="hidden items-center gap-1 rounded-xl bg-raised p-1 md:flex dark:bg-surface/50"
                   aria-label="Dashboard sections">
                   {tabs.map((tab) => {
                      const isActive = tab.id === activeTabId;
@@ -101,10 +94,10 @@ export function DashboardHeader({
                            type="button"
                            onClick={() => onTabChange(tab.id)}
                            className={[
-                              "relative inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-all duration-300",
+                              "relative inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-150",
                               tab.id === activeTabId
-                              ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/20"
-                              : "text-slate-400 hover:text-white dark:text-slate-500 dark:hover:text-slate-300",
+                              ? "bg-accentfill text-onaccent shadow-[inset_0_-3px_0_0_var(--highlight)]"
+                              : "text-ink2 hover:text-ink hover:bg-raised",
                            ].join(" ")}>
                            <TabIcon icon={tab.icon} />
                            <span>{tab.label}</span>
@@ -120,46 +113,45 @@ export function DashboardHeader({
                   <button
                      type="button"
                      onClick={() => setMenuOpen(!menuOpen)}
-                     className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-1.5 pr-4 transition-all hover:border-white/20 hover:bg-white/10 active:scale-95"
+                     className="flex items-center gap-3 rounded-lg border border-line bg-surface p-1.5 pr-4 transition-colors hover:bg-raised active:scale-[0.98]"
                      aria-label="Open profile">
-                     <div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 text-sm font-black text-white shadow-lg">
+                     <div className="grid h-9 w-9 place-items-center rounded-lg bg-accentfill text-sm font-medium text-onaccent">
                         {initials}
                      </div>
                      <div className="hidden flex-col items-start lg:flex">
-                        <span className="text-sm font-bold text-white">
+                        <span className="text-sm font-medium text-ink">
                            {user?.name.split(" ")[0]}
                         </span>
-                        <span className="text-[10px] font-black uppercase tracking-widest text-indigo-400">
-                           Pro Plan
+                        <span className="text-xs text-muted">
+                           {user?.role === "ADMIN" ? "Admin" : "Student"}
                         </span>
                      </div>
                   </button>
                </div>
 
                {menuOpen && (
-                  <div className="absolute right-0 mt-3 w-72 origin-top-right overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-2xl ring-1 ring-black/5 animate-in fade-in slide-in-from-top-2 duration-300 dark:border-slate-800 dark:bg-slate-900">
-                     <div className="bg-slate-50/50 p-6 dark:bg-slate-800/50">
+                  <div className="absolute right-0 mt-3 w-72 origin-top-right overflow-hidden rounded-2xl border border-line2 bg-surface shadow-2xl ring-1 ring-black/5 animate-in fade-in slide-in-from-top-2 duration-150 dark:border-line2 dark:bg-surface">
+                     <div className="bg-raised/50 p-6 dark:bg-raised/50">
                         <div className="flex items-center gap-4">
-                           <div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 text-lg font-bold text-white shadow-lg shadow-blue-500/20">
-                              {initials}
+                           <div className="grid h-12 w-12 place-items-center rounded-2xl bg-accentfill text-lg font-medium text-onaccent">`n                              {initials}
                            </div>
                            <div className="min-w-0">
-                              <p className="text-base font-bold text-slate-900 truncate dark:text-white">
+                              <p className="text-base font-medium text-ink truncate dark:text-ink">
                                  {user?.name}
                               </p>
-                              <p className="text-xs font-medium text-slate-500 truncate dark:text-slate-400">
+                              <p className="text-xs font-medium text-muted truncate dark:text-ink2">
                                  {user?.email}
                               </p>
                            </div>
                         </div>
                      </div>
                      <div className="p-2">
-                        <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
+                        <div className="my-1 border-t border-line2 dark:border-line2" />
                         <button
                            type="button"
                            onClick={handleLogout}
-                           className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-bold text-red-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20">
-                           <div className="grid h-8 w-8 place-items-center rounded-xl bg-red-100/50 text-red-500 dark:bg-red-900/30">
+                           className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-medium text-neg transition-colors hover:bg-neg/10 hover:text-neg dark:hover:bg-neg/10">
+                           <div className="grid h-8 w-8 place-items-center rounded-xl bg-neg/10 text-neg dark:bg-neg/20">
                               <svg className="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                               </svg>
